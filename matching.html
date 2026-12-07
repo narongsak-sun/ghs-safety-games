@@ -448,12 +448,8 @@
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
         }
-        .helper-charge-badge.ready-base {
-            background: #64748b;
-        }
-        .helper-charge-badge.ready-up {
-            background: #ef4444;
-        }
+        .helper-charge-badge.ready-base { background: #64748b; }
+        .helper-charge-badge.ready-up { background: #ef4444; }
 
         .x2-icon-svg { width: 22px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
 
@@ -1008,17 +1004,14 @@
         const modalCloseBtn = document.getElementById('modal-close-btn');
 
         // ================= ระบบคำนวณสิทธิ์อัปเกรดตัวช่วย =================
-        // แม่เหล็ก: ขั้นต่ำ 1 คู่, ผิดต่อเนื่อง +1 คู่ สูงสุด 3 คู่
         function getMagnetReadyCharges() {
             return Math.min(3, 1 + mistakeCombo);
         }
 
-        // โล่กันพลาด: ขั้นต่ำ 1 ครั้ง, ถูกต่อเนื่อง (combo >= 2) อัปเกรดเป็น 2 ครั้ง
         function getShieldReadyCharges() {
             return combo >= 2 ? 2 : 1;
         }
 
-        // หักเวลา 5 วิ เมื่อใช้ตัวช่วย (ยกเว้น หยุดเวลา) — คืนค่า true ถ้าเวลาหมดจนเกมจบ
         function applyHelperTimeCost() {
             timeLeft = Math.max(0, timeLeft - HELPER_TIME_COST_SEC);
             timeDisplay.textContent = timeLeft;
@@ -1206,6 +1199,7 @@
             else if (pct <= 25) timeBarFill.classList.add('danger');
         }
 
+        // ================= ระบบคะแนนและ Cloudflare D1 Leaderboard =================
         function getBestScore(level) { return parseInt(localStorage.getItem(`ghs_highscore_${level}`) || '0', 10); }
         function getBestHolder(level) { return localStorage.getItem(`ghs_highscore_name_${level}`) || ''; }
         function getLeaderboard(level) {
@@ -1213,37 +1207,52 @@
             catch { return []; }
         }
         function escapeHtml(str) {
-            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
 
-        function updateHomeBestScores() {
-            ['easy', 'medium', 'hard'].forEach(lvl => {
-                const topEntry = getLeaderboard(lvl)[0];
-                const savedBest = getBestScore(lvl);
-                const bestVal = Math.max(savedBest, topEntry ? topEntry.score : 0);
-                const holder = getBestHolder(lvl);
+        async function fetchLeaderboardD1(level) {
+            try {
+                const res = await fetch(`/api/scores?game=matching&level=${level}`);
+                if (!res.ok) throw new Error('API error');
+                const data = await res.json();
+                localStorage.setItem(`ghs_matching_lb_${level}`, JSON.stringify(data));
+                if (data[0]) {
+                    localStorage.setItem(`ghs_highscore_${level}`, String(data[0].score));
+                    localStorage.setItem(`ghs_highscore_name_${level}`, data[0].name);
+                }
+                return data;
+            } catch {
+                return getLeaderboard(level);
+            }
+        }
+
+        async function updateHomeBestScores() {
+            await Promise.all(['easy', 'medium', 'hard'].map(async (lvl) => {
+                const top5 = await fetchLeaderboardD1(lvl);
+                const topEntry = top5[0];
+                const bestVal = topEntry ? Number(topEntry.score) : getBestScore(lvl);
                 const scoreEl = document.getElementById(`best-${lvl}`);
                 const holderEl = document.getElementById(`holder-${lvl}`);
                 if (scoreEl) scoreEl.textContent = bestVal.toLocaleString();
                 if (holderEl) {
-                    if (topEntry && topEntry.name) {
-                        holderEl.textContent = `👑 ${topEntry.name}${topEntry.completed ? ' 🏁' : ''}`;
-                    } else {
-                        holderEl.textContent = (bestVal > 0 && holder) ? `👑 ${holder}` : '📊 ดู Top 5';
-                    }
+                    holderEl.textContent = (topEntry && topEntry.name)
+                        ? `👑 ${topEntry.name}${topEntry.completed ? ' 🏁' : ''}`
+                        : '📊 ดู Top 5';
                 }
-            });
+            }));
         }
 
-        function openTop5Modal(event, lvl, levelLabel) {
+        async function openTop5Modal(event, lvl, levelLabel) {
             event.stopPropagation();
             const modalEl = document.getElementById('top5-modal');
             const titleEl = document.getElementById('top5-modal-title');
             const listEl = document.getElementById('top5-modal-list');
 
             titleEl.textContent = `🏆 Top 5 ระดับ ${levelLabel}`;
-            const top5 = getLeaderboard(lvl);
+            listEl.innerHTML = `<li style="justify-content:center; opacity:0.7;">⏳ กำลังโหลดอันดับ...</li>`;
+            modalEl.classList.add('show');
 
+            const top5 = await fetchLeaderboardD1(lvl);
             if (top5.length === 0) {
                 listEl.innerHTML = `<li style="justify-content:center; opacity:0.7;">ยังไม่มีสถิติในระดับนี้</li>`;
             } else {
@@ -1251,11 +1260,10 @@
                 listEl.innerHTML = top5.map((item, i) => `
                     <li>
                         <span><b>${medals[i]}</b> ${escapeHtml(item.name)}${item.completed ? ' 🏁' : ''}</span>
-                        <span style="font-weight:800; color:var(--accent);">${item.score.toLocaleString()}</span>
+                        <span style="font-weight:800; color:var(--accent);">${Number(item.score).toLocaleString()}</span>
                     </li>
                 `).join('');
             }
-            modalEl.classList.add('show');
         }
 
         function closeTop5Modal() {
@@ -1267,12 +1275,12 @@
             if (finalScore > currentBest) {
                 localStorage.setItem(`ghs_highscore_${level}`, String(finalScore));
                 bestScoreDisplay.textContent = finalScore.toLocaleString();
-                updateHomeBestScores();
                 return true;
             }
             return false;
         }
 
+        // ================= ระบบตัวช่วย =================
         function syncDefaultHelpersForLevel() {
             const limit = DIFFICULTY_CONFIG[currentLevel].helperLimit;
             selectedHelpers = selectedHelpers.filter(h => ALL_HELPERS.includes(h)).slice(0, limit);
@@ -1601,7 +1609,6 @@
             const timeBonus = timeLeft * 20;
             const lifeBonus = mistakesLeft * 50;
             const unusedHelpersCount = selectedHelpers.filter(id => !usedHelpers.has(id)).length;
-            // โบนัสตัวช่วยที่เหลือแบบทวีคูณ: 1 = +100, 2 = +400, 3 = +900
             const unusedHelperBonus = unusedHelpersCount > 0
                 ? (unusedHelpersCount * unusedHelpersCount * UNUSED_HELPER_BONUS_BASE)
                 : 0;
@@ -1701,7 +1708,6 @@
                     clearRadarHighlights();
                 }, RADAR_DURATION_MS);
             } else if (helperId === 'freeze') {
-                // ยกเว้น หยุดเวลา — ไม่หักเวลา 5 วิ
                 usedHelpers.add('freeze');
                 isFrozen = true;
                 let freezeLeft = FREEZE_DURATION_SEC;
@@ -1879,15 +1885,17 @@
                 ${summary.won ? `<div class="score-row"><span>โบนัสสิทธิ์ที่เหลือ (${mistakesLeft} ครั้ง)</span><span>+${summary.lifeBonus.toLocaleString()}</span></div>` : ''}
                 ${summary.won && summary.unusedHelperBonus > 0 ? `<div class="score-row" style="color: #0891b2;"><span>โบนัสตัวช่วยไม่ได้ใช้ (${summary.unusedHelpersCount} อย่าง • ทวีคูณ)</span><span>+${summary.unusedHelperBonus.toLocaleString()}</span></div>` : ''}
                 <div class="score-row total"><span>คะแนนรวม</span><span>${summary.totalScore.toLocaleString()}</span></div>
-                <div class="score-row" style="color: #636e72; font-size: 0.82rem;"><span>สถิติสูงสุด (${DIFFICULTY_CONFIG[currentLevel].label})${holderText}</span><span>${summary.bestScore.toLocaleString()}</span></div>
+                <div class="score-row" style="color: #636e72; font-size: 0.82rem;"><span>สถิติสูงสุด (${DIFFICULTY_CONFIG[currentLevel].label})${holderText}</span><span>${getBestScore(currentLevel).toLocaleString()}</span></div>
             `;
         }
 
-        function renderLeaderboard(level) {
+        async function renderLeaderboard(level) {
             const listEl = document.getElementById('leaderboard-list');
             const lvlNameEl = document.getElementById('lb-level-name');
             if (lvlNameEl) lvlNameEl.textContent = DIFFICULTY_CONFIG[level].label;
-            const top5 = getLeaderboard(level);
+            listEl.innerHTML = `<li class="lb-item" style="justify-content:center; opacity:0.65;">⏳ กำลังโหลดอันดับ...</li>`;
+
+            const top5 = await fetchLeaderboardD1(level);
             if (top5.length === 0) {
                 listEl.innerHTML = `<li class="lb-item" style="justify-content:center; opacity:0.65;">ยังไม่มีสถิติในระดับนี้ ลองบันทึกเป็นคนแรก!</li>`;
                 return;
@@ -1896,7 +1904,7 @@
             listEl.innerHTML = top5.map((item, i) => `
                 <li class="lb-item">
                     <span><span class="lb-rank">${medals[i]}</span> ${escapeHtml(item.name)}${item.completed ? ' 🏁' : ''}</span>
-                    <span class="lb-score">${item.score.toLocaleString()}</span>
+                    <span class="lb-score">${Number(item.score).toLocaleString()}</span>
                 </li>
             `).join('');
         }
@@ -1916,35 +1924,41 @@
             modal.style.display = 'flex';
         }
 
-        function handleSaveRecordName() {
+        async function handleSaveRecordName() {
             if (!lastSummary) return;
             const raw = recordNameInput.value.trim();
             const playerName = raw || 'ผู้เล่นนิรนาม';
             if (raw) localStorage.setItem('ghs_last_player_name', raw);
 
-            const list = getLeaderboard(currentLevel);
-            list.push({
-                name: playerName,
-                score: lastSummary.totalScore,
-                completed: Boolean(lastSummary.won),
-                date: new Date().toLocaleDateString('th-TH')
-            });
-            list.sort((a, b) => b.score - a.score);
-            const top5 = list.slice(0, 5);
-            localStorage.setItem(`ghs_matching_lb_${currentLevel}`, JSON.stringify(top5));
+            saveRecordNameBtn.disabled = true;
+            saveRecordNameBtn.textContent = 'กำลังบันทึก...';
 
-            if (top5[0]) {
-                localStorage.setItem(`ghs_highscore_${currentLevel}`, String(top5[0].score));
-                localStorage.setItem(`ghs_highscore_name_${currentLevel}`, top5[0].name);
-                updateHomeBestScores();
+            try {
+                await fetch('/api/scores', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        game: 'matching',
+                        level: currentLevel,
+                        name: playerName,
+                        score: lastSummary.totalScore,
+                        completed: Boolean(lastSummary.won)
+                    })
+                });
+            } catch (e) {
+                console.error('Save D1 failed:', e);
             }
 
+            saveRecordNameBtn.disabled = false;
+            saveRecordNameBtn.textContent = 'บันทึก';
             newRecordForm.style.display = 'none';
             recordSavedMsg.textContent = `✅ บันทึกคะแนนของ "${playerName}" ลงตาราง Top 5 แล้ว!`;
             recordSavedMsg.style.display = 'block';
             playSound('match', 2);
+
+            await renderLeaderboard(currentLevel);
+            await updateHomeBestScores();
             renderModalScoreBox(lastSummary);
-            renderLeaderboard(currentLevel);
         }
 
         diffButtons.forEach(btn => {
