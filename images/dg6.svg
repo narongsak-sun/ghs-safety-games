@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#ffffff"/>
+  <polygon points="100,10 190,100 100,190 10,100" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+  <polygon points="100,17 183,100 100,183 17,100" fill="none" stroke="#000000" stroke-width="2.5"/>
+  <!-- Skull & crossbones -->
+  <circle cx="100" cy="78" r="18" fill="#000000"/>
+  <rect x="90" y="88" width="20" height="14" rx="3" fill="#000000"/>
+  <circle cx="93" cy="77" r="4.5" fill="#ffffff"/>
+  <circle cx="107" cy="77" r="4.5" fill="#ffffff"/>
+  <polygon points="100,82 97,88 103,88" fill="#ffffff"/>
+  <line x1="94" y1="96" x2="94" y2="102" stroke="#ffffff" stroke-width="2"/>
+  <line x1="100" y1="96" x2="100" y2="102" stroke="#ffffff" stroke-width="2"/>
+  <line x1="106" y1="96" x2="106" y2="102" stroke="#ffffff" stroke-width="2"/>
+  <line x1="72" y1="102" x2="128" y2="124" stroke="#000000" stroke-width="7" stroke-linecap="round"/>
+  <line x1="128" y1="102" x2="72" y2="124" stroke="#000000" stroke-width="7" stroke-linecap="round"/>
+  <text x="100" y="168" font-family="Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#000000">6</text>
+</svg>

@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จำลองเหตุฉุกเฉิน — Safety First</title>
+    <style>
+        :root {
+            --bg-body: #1e272e;
+            --bg-panel: #252f38;
+            --bg-card: #2f3640;
+            --bg-chip: rgba(255, 255, 255, 0.06);
+            --text-main: #ffffff;
+            --text-sub: #dfe6e9;
+            --text-muted: #b2bec3;
+            --border-subtle: rgba(255, 255, 255, 0.12);
+            --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            --accent: #0fb9b1;
+            --accent-hover: #0c948e;
+            --danger: #eb3b5a;
+            --warning: #ff9f43;
+            --reading: #38bdf8;
+            --success: #20bf6b;
+            --partial: #a29bfe;
+            --title-grad-1: #ff9f43;
+            --title-grad-2: #ff6b6b;
+            --title-grad-3: #ee5253;
+        }
+
+        body.light-theme {
+            --bg-body: #eef2f6;
+            --bg-panel: #ffffff;
+            --bg-card: #f8fafc;
+            --bg-chip: #f1f5f9;
+            --text-main: #1e293b;
+            --text-sub: #334155;
+            --text-muted: #64748b;
+            --border-subtle: rgba(15, 23, 42, 0.12);
+            --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+            --accent: #0d9488;
+            --accent-hover: #0f766e;
+            --reading: #0284c7;
+            --partial: #7c3aed;
+            --title-grad-1: #ea580c;
+            --title-grad-2: #dc2626;
+            --title-grad-3: #b91c1c;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: clamp(8px, 1.4vh, 14px) clamp(8px, 2vw, 18px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            max-width: 840px;
+            margin: 0 auto clamp(6px, 1.2vh, 10px) auto;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .top-right { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            font-size: clamp(0.76rem, 1.6vh, 0.88rem);
+            font-weight: 600;
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: var(--shadow);
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .icon-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+        .icon-btn.muted { opacity: 0.58; }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 840px;
+            flex: 1;
+            min-height: 0;
+            margin: 0 auto;
+        }
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: clamp(12px, 2vh, 24px) clamp(14px, 2.8vw, 28px);
+            box-shadow: var(--shadow);
+            text-align: center;
+            width: 100%;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .brand-logo { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+        .brand-icon { width: clamp(36px, 5.5vh, 50px); height: clamp(36px, 5.5vh, 50px); filter: drop-shadow(0 4px 10px rgba(235, 59, 90, 0.35)); }
+        .brand-title {
+            margin: 0;
+            font-size: clamp(1.35rem, 3.8vh, 2.15rem);
+            font-weight: 900;
+            background: linear-gradient(120deg, var(--title-grad-1), var(--title-grad-2), var(--title-grad-3));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .brand-tag {
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: clamp(0.8rem, 1.8vh, 1rem);
+            font-weight: 900;
+            color: #fff;
+            background: linear-gradient(135deg, #ee5253, #ff6b6b);
+            border: 2px solid #fff;
+            box-shadow: 0 4px 12px rgba(238, 82, 83, 0.4);
+            transform: rotate(-3deg);
+        }
+
+        .subtitle { color: var(--text-muted); margin: 0 0 clamp(12px, 2.2vh, 20px) 0; font-size: clamp(0.86rem, 1.9vh, 1.02rem); }
+
+        .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: clamp(12px, 2.2vh, 20px); }
+        @media (max-width: 640px) { .diff-grid { grid-template-columns: 1fr; gap: 8px; } }
+
+        .diff-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: clamp(10px, 1.8vh, 16px) 10px;
+            background: var(--bg-chip);
+            color: var(--text-muted);
+            border: 2px solid var(--border-subtle);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .diff-btn:hover { transform: translateY(-2px); color: var(--text-main); }
+        .diff-btn.active { border-color: var(--danger); background: rgba(235, 59, 90, 0.14); color: var(--text-main); box-shadow: 0 6px 16px rgba(235, 59, 90, 0.2); }
+        .diff-name { font-size: clamp(0.95rem, 2.1vh, 1.08rem); font-weight: 800; }
+        .diff-meta { font-size: clamp(0.74rem, 1.55vh, 0.82rem); line-height: 1.38; }
+        .diff-best { margin-top: 2px; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: rgba(162, 155, 254, 0.18); color: #a29bfe; }
+        .diff-best-holder { font-size: 0.74rem; font-weight: 600; color: var(--warning); min-height: 16px; }
+
+        .top5-trigger {
+            cursor: pointer;
+            text-decoration: underline dotted;
+            text-underline-offset: 3px;
+            transition: opacity 0.2s;
+        }
+        .top5-trigger:hover { opacity: 0.8; }
+
+        .btn {
+            padding: clamp(9px, 1.6vh, 12px) clamp(20px, 3vw, 30px);
+            font-size: clamp(0.9rem, 2vh, 1.08rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ee5253, #ff6b6b);
+            color: #fff;
+            border: none;
+            border-radius: 11px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(238, 82, 83, 0.35);
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            font-family: inherit;
+        }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+        .btn.secondary { background: #576574; box-shadow: none; }
+        .btn.teal { background: linear-gradient(135deg, #0fb9b1, #00a8a8); box-shadow: 0 6px 18px rgba(15, 185, 177, 0.35); }
+        .btn.sky { background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3); }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: clamp(7px, 1.2vh, 10px) 14px;
+            margin-bottom: clamp(6px, 1.2vh, 10px);
+            font-weight: 700;
+            font-size: clamp(0.86rem, 1.9vh, 1.02rem);
+            flex-shrink: 0;
+        }
+
+        .hud-group { display: flex; align-items: center; gap: 10px; }
+        .hud-home-btn {
+            padding: 4px 9px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            background: var(--bg-chip);
+            color: var(--text-sub);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .hud-home-btn:hover { border-color: var(--accent); color: var(--text-main); }
+
+        .timer-bar-wrap { width: 100%; height: 6px; background: var(--border-subtle); border-radius: 999px; overflow: hidden; margin-bottom: clamp(8px, 1.5vh, 14px); flex-shrink: 0; }
+        .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #0fb9b1, #fbc531); transition: width 0.3s linear; }
+        .timer-bar.reading { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+        .timer-bar.danger { background: linear-gradient(90deg, #ee5253, #ff6b6b); }
+
+        /* อนิเมชั่น LOADING 3 วินาทีก่อนเริ่มเกม */
+        .loading-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-height: 200px;
+            padding: 16px;
+            gap: 12px;
+        }
+        .loading-box.active { display: flex; }
+        .loading-title {
+            font-size: clamp(1.2rem, 3.6vh, 1.6rem);
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--warning);
+            animation: loadingPulse 1s ease-in-out infinite;
+        }
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.65; transform: scale(0.97); }
+        }
+        .loading-sub {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-top: -4px;
+        }
+        .loading-bar-wrap {
+            width: 100%;
+            max-width: 360px;
+            height: 13px;
+            background: var(--border-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.25);
+        }
+        .loading-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ff9f43, #ff6b6b, #ee5253);
+        }
+        .loading-bar-fill.animate {
+            animation: loadingFill 3s linear forwards;
+        }
+        @keyframes loadingFill {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+        .loading-pct {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-sub);
+        }
+
+        /* อนิเมชั่นซูมเข้าสำหรับคำถาม */
+        .zoom-in-anim {
+            animation: cardZoomIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes cardZoomIn {
+            0% { opacity: 0; transform: scale(0.65); }
+            70% { opacity: 1; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .play-body {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .incident-card {
+            background: var(--bg-card);
+            border: 2px solid var(--danger);
+            border-radius: 14px;
+            padding: clamp(10px, 1.8vh, 16px);
+            margin-bottom: clamp(8px, 1.6vh, 14px);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 2vw, 16px);
+            flex-shrink: 0;
+        }
+        @media (max-width: 560px) { .incident-card { flex-direction: column; text-align: center; } }
+
+        .incident-img-wrap {
+            width: clamp(68px, 12vh, 98px);
+            height: clamp(68px, 12vh, 98px);
+            flex-shrink: 0;
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .incident-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+
+        .alert-tag {
+            display: inline-block;
+            background: rgba(235, 59, 90, 0.18);
+            color: var(--danger);
+            border: 1px solid rgba(235, 59, 90, 0.4);
+            font-size: clamp(0.72rem, 1.5vh, 0.8rem);
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-bottom: 5px;
+        }
+        .incident-text { font-size: clamp(0.9rem, 2.1vh, 1.15rem); font-weight: 700; line-height: 1.4; margin: 0; }
+
+        .reading-box {
+            background: var(--bg-chip);
+            border: 1.5px dashed var(--reading);
+            border-radius: 12px;
+            padding: clamp(12px, 2vh, 18px) 14px;
+            margin-bottom: 10px;
+            animation: fadeIn 0.2s ease;
+        }
+        .reading-status {
+            font-size: clamp(0.88rem, 2vh, 1.04rem);
+            font-weight: 700;
+            color: var(--reading);
+            margin-bottom: 10px;
+        }
+
+        .choices-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(6px, 1.1vh, 9px);
+            margin-bottom: clamp(6px, 1vh, 10px);
+        }
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            padding: clamp(8px, 1.4vh, 12px) 14px;
+            font-size: clamp(0.8rem, 1.8vh, 0.98rem);
+            font-family: inherit;
+            font-weight: 600;
+            line-height: 1.35;
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 2px solid var(--border-subtle);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+        }
+        .choice-btn.drop-anim {
+            opacity: 0;
+            animation: choiceDropIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes choiceDropIn {
+            0% { opacity: 0; transform: translateY(-20px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .choice-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateX(4px); }
+        .choice-btn:disabled { cursor: default; }
+        .choice-btn.correct { border-color: var(--success); background: rgba(32, 191, 107, 0.18); }
+        .choice-btn.partial { border-color: var(--partial); background: rgba(162, 155, 254, 0.18); }
+        .choice-btn.wrong { border-color: var(--danger); background: rgba(235, 59, 90, 0.18); opacity: 0.85; }
+
+        .feedback-box {
+            display: none;
+            text-align: left;
+            padding: clamp(8px, 1.4vh, 12px) 14px;
+            border-radius: 10px;
+            margin-top: 4px;
+            border-left: 5px solid var(--success);
+            background: var(--bg-chip);
+            line-height: 1.38;
+            font-size: clamp(0.78rem, 1.65vh, 0.92rem);
+        }
+        .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+        .feedback-box.partial-fb { border-left-color: var(--partial); }
+        .feedback-box.wrong-fb { border-left-color: var(--danger); }
+        .feedback-title { font-weight: 800; font-size: clamp(0.86rem, 1.8vh, 0.98rem); margin-bottom: 3px; }
+        .feedback-desc { margin-bottom: 5px; }
+        .feedback-explain-tip {
+            font-size: clamp(0.76rem, 1.55vh, 0.86rem);
+            color: var(--text-muted);
+            border-top: 1px dashed var(--border-subtle);
+            padding-top: 5px;
+            margin-top: 5px;
+        }
+        .feedback-actions { text-align: right; margin-top: 8px; }
+
+        /* หน้าสรุปผล */
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(54px, 8.5vh, 74px);
+            height: clamp(54px, 8.5vh, 74px);
+            border-radius: 50%;
+            font-size: clamp(1.6rem, 4vh, 2.2rem);
+            font-weight: 900;
+            color: #fff;
+            background: linear-gradient(135deg, #f9ca24, #f0932b);
+            box-shadow: 0 8px 22px rgba(240, 147, 43, 0.4);
+            margin: 4px 0;
+        }
+        .final-score { font-size: clamp(1.7rem, 4.8vh, 2.8rem); font-weight: 900; color: var(--accent); margin: 2px 0; }
+        .new-record-badge {
+            display: none;
+            background: linear-gradient(135deg, #f9ca24, #f0932b);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.84rem;
+            padding: 3px 12px;
+            border-radius: 999px;
+            margin: 2px 0 4px 0;
+            box-shadow: 0 4px 12px rgba(240, 147, 43, 0.35);
+        }
+        .new-record-form {
+            display: none;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            max-width: 380px;
+            margin: 8px auto 4px auto;
+        }
+        .new-record-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 7px 12px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            border: 2px solid var(--border-subtle);
+            border-radius: 9px;
+            outline: none;
+            color: var(--text-main);
+            background: var(--bg-card);
+        }
+        .new-record-form input:focus { border-color: var(--accent); }
+        .record-saved-msg {
+            display: none;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--success);
+            margin: 6px 0 4px 0;
+        }
+        .best-summary-line {
+            font-size: clamp(0.8rem, 1.65vh, 0.9rem);
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .leaderboard-box {
+            max-width: 420px;
+            width: 100%;
+            margin: 8px auto 0 auto;
+            background: var(--bg-chip);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: clamp(8px, 1.2vh, 10px) 14px;
+            text-align: left;
+        }
+        .leaderboard-title {
+            font-weight: 800;
+            font-size: clamp(0.84rem, 1.7vh, 0.92rem);
+            color: var(--warning);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .lb-list { list-style: none; padding: 0; margin: 0; }
+        .lb-item {
+            display: flex;
+            justify-content: space-between;
+            padding: clamp(3px, 0.6vh, 5px) 4px;
+            border-bottom: 1px dashed var(--border-subtle);
+            font-size: clamp(0.8rem, 1.6vh, 0.88rem);
+        }
+        .lb-item:last-child { border-bottom: none; }
+        .lb-rank { font-weight: 800; display: inline-block; width: 26px; }
+        .lb-score { font-weight: 800; color: var(--accent); }
+
+        /* หน้าต่าง Pop-up ดู Top 5 จากหน้าแรก */
+        .top5-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .top5-modal-overlay.show { display: flex; animation: fadeIn 0.2s ease-out; }
+        .top5-modal-card {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        .top5-modal-title { margin: 0 0 12px 0; font-size: 1.15rem; font-weight: 800; color: #fbc531; }
+        .top5-modal-list { list-style: none; padding: 0; margin: 0 0 16px 0; text-align: left; }
+        .top5-modal-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 6px;
+            border-bottom: 1px dashed var(--border-subtle);
+            font-size: 0.95rem;
+        }
+        .top5-modal-list li:last-child { border-bottom: none; }
+
+        .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: clamp(8px, 1.5vh, 14px); }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="icon-btn">🎮 หน้าเลือกเกม</a>
+        <div class="top-right">
+            <button id="theme-btn" class="icon-btn" type="button">☀️ ธีมสว่าง</button>
+            <button id="bgm-btn" class="icon-btn" type="button" title="เปิด/ปิดเสียงดนตรี">🎵 ดนตรี: เปิด</button>
+            <button id="sfx-btn" class="icon-btn" type="button" title="เปิด/ปิดเสียงเอฟเฟค">🔊 เอฟเฟค: เปิด</button>
+        </div>
+    </div>
+
+    <audio id="bgm" preload="auto"></audio>
+
+    <!-- 1. หน้าแรก -->
+    <section id="home-screen" class="screen active">
+        <div class="panel">
+            <div>
+                <div class="brand-logo">
+                    <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+                        <rect x="13" y="13" width="38" height="38" rx="6" transform="rotate(45 32 32)" fill="#ffffff" stroke="#eb3b5a" stroke-width="5.5"/>
+                        <text x="32" y="41" text-anchor="middle" font-size="26">🚨</text>
+                    </svg>
+                    <h1 class="brand-title">จำลองเหตุฉุกเฉิน</h1>
+                    <span class="brand-tag">Safety First</span>
+                </div>
+                <p class="subtitle">วิเคราะห์สัญลักษณ์สารเคมีและตัดสินใจเลือกวิธีรับมือเหตุฉุกเฉินให้ถูกต้อง</p>
+            </div>
+
+            <div class="diff-grid" id="diff-grid">
+                <button type="button" class="diff-btn active" data-level="easy">
+                    <span class="diff-name">🟢 Trainee</span>
+                    <span class="diff-meta">6 เหตุการณ์ • ไม่จำกัดเวลา<br>ตอบไวมีคะแนนเพิ่ม • ผิดเล่นต่อได้</span>
+                    <span class="diff-best">🏆 สูงสุด: <span id="best-easy">0</span></span>
+                    <span class="diff-best-holder top5-trigger" id="holder-easy" onclick="openTop5Modal(event, 'easy', 'Trainee')" title="คลิกเพื่อดู Top 5"></span>
+                </button>
+                <button type="button" class="diff-btn" data-level="medium">
+                    <span class="diff-name">🟠 Responder</span>
+                    <span class="diff-meta">8 เหตุการณ์ • อ่านตอบมีจับเวลา<br>3 ตัวเลือก • พลาดได้ 1 ครั้ง</span>
+                    <span class="diff-best">🏆 สูงสุด: <span id="best-medium">0</span></span>
+                    <span class="diff-best-holder top5-trigger" id="holder-medium" onclick="openTop5Modal(event, 'medium', 'Responder')" title="คลิกเพื่อดู Top 5"></span>
+                </button>
+                <button type="button" class="diff-btn" data-level="hard">
+                    <span class="diff-name">🔴 Commander</span>
+                    <span class="diff-meta">10 เหตุการณ์ • อ่านตอบมีจับเวลา<br>4 ตัวเลือก • พลาดได้ 1 ครั้ง</span>
+                    <span class="diff-best">🏆 สูงสุด: <span id="best-hard">0</span></span>
+                    <span class="diff-best-holder top5-trigger" id="holder-hard" onclick="openTop5Modal(event, 'hard', 'Commander')" title="คลิกเพื่อดู Top 5"></span>
+                </button>
+            </div>
+
+            <div>
+                <button id="start-btn" class="btn" type="button">🚨 เริ่มปฏิบัติภารกิจ</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. หน้าเล่นเกม -->
+    <section id="play-screen" class="screen">
+        <div class="panel">
+            <div>
+                <div class="hud">
+                    <div class="hud-group">
+                        <span id="hud-progress">เหตุการณ์ 1/6</span>
+                        <span id="hud-hearts" title="สิทธิ์ความผิดพลาดที่เหลือ">♾️</span>
+                    </div>
+                    <div class="hud-group">
+                        <span id="hud-timer" style="color: var(--warning);">⏱️ --</span>
+                        <span style="color: var(--accent);">⭐ <span id="hud-score">0</span></span>
+                        <button id="hud-home-btn" class="hud-home-btn" type="button" title="กลับหน้าเลือกระดับ">🏠</button>
+                    </div>
+                </div>
+
+                <div id="timer-bar-wrap" class="timer-bar-wrap">
+                    <div id="timer-bar" class="timer-bar"></div>
+                </div>
+            </div>
+
+            <!-- หน้าจอ LOADING 3 วินาที -->
+            <div id="loading-box" class="loading-box">
+                <div class="loading-title">🚨 LOADING...</div>
+                <div class="loading-sub">กำลังจำลองสถานการณ์ฉุกเฉิน เตรียมความพร้อม!</div>
+                <div class="loading-bar-wrap">
+                    <div id="loading-bar-fill" class="loading-bar-fill"></div>
+                </div>
+                <div id="loading-pct" class="loading-pct">0%</div>
+            </div>
+
+            <div id="play-body" class="play-body">
+                <div id="incident-card" class="incident-card">
+                    <div class="incident-img-wrap">
+                        <img id="incident-img" src="" alt="GHS Symbol">
+                    </div>
+                    <div>
+                        <span id="incident-tag" class="alert-tag">🚨 เหตุฉุกเฉิน</span>
+                        <p id="incident-text" class="incident-text"></p>
+                    </div>
+                </div>
+
+                <!-- ช่วงอ่านคำถาม 10 วินาที -->
+                <div id="reading-box" class="reading-box" style="display: none;">
+                    <div id="reading-status" class="reading-status">📖 อ่านสถานการณ์และวิเคราะห์... ตัวเลือกจะหล่นลงมาใน <span id="reading-sec">10</span> วิ</div>
+                    <button id="skip-read-btn" class="btn sky" type="button" style="padding: 8px 20px; font-size: 0.9rem;">ข้ามไปเลือกคำตอบ ⏭️</button>
+                </div>
+
+                <div id="choices-list" class="choices-list"></div>
+
+                <div id="feedback-box" class="feedback-box">
+                    <div id="feedback-title" class="feedback-title"></div>
+                    <div id="feedback-desc" class="feedback-desc"></div>
+                    <div id="feedback-explain-tip" class="feedback-explain-tip"></div>
+                    <div class="feedback-actions">
+                        <button id="next-btn" class="btn teal" type="button" style="padding: 7px 18px; font-size: 0.88rem;">เหตุการณ์ถัดไป ▶</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. หน้าสรุปผล -->
+    <section id="result-screen" class="screen">
+        <div class="panel">
+            <div>
+                <h2 id="result-title" style="margin: 0 0 4px 0; font-size: clamp(1.15rem, 2.8vh, 1.5rem);">สรุปผลการปฏิบัติภารกิจ</h2>
+                <div id="new-record-badge" class="new-record-badge">🏆 สถิติใหม่!</div>
+                <div><div id="rank-badge" class="rank-badge">S</div></div>
+                <div class="final-score"><span id="final-score">0</span> คะแนน</div>
+                <p id="result-msg" style="color: var(--text-muted); font-size: clamp(0.84rem, 1.8vh, 0.98rem); margin: 2px 0;"></p>
+                <div id="best-summary-line" class="best-summary-line"></div>
+
+                <div id="new-record-form" class="new-record-form">
+                    <input type="text" id="record-name-input" maxlength="20" placeholder="ใส่ชื่อเพื่อบันทึกอันดับ..." />
+                    <button type="button" id="save-record-name-btn" class="btn teal" style="padding: 8px 16px; font-size: 0.9rem;">บันทึก</button>
+                </div>
+                <div id="record-saved-msg" class="record-saved-msg">✅ บันทึกคะแนนลงตาราง Top 5 แล้ว!</div>
+            </div>
+
+            <div class="leaderboard-box">
+                <div class="leaderboard-title">
+                    <span>🏆 อันดับสูงสุด (<span id="lb-level-name">Trainee</span>)</span>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">Top 5</span>
+                </div>
+                <ul id="leaderboard-list" class="lb-list"></ul>
+            </div>
+
+            <div class="result-actions">
+                <button id="replay-btn" class="btn" type="button">เล่นอีกครั้ง</button>
+                <button id="back-home-btn" class="btn secondary" type="button">เลือกระดับใหม่</button>
+                <a href="index.html" class="btn teal">🎮 หน้าเลือกเกม</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- หน้าต่าง Pop-up ดู Top 5 -->
+    <div id="top5-modal" class="top5-modal-overlay" onclick="if(event.target===this) closeTop5Modal()">
+        <div class="top5-modal-card">
+            <h3 id="top5-modal-title" class="top5-modal-title">🏆 อันดับสูงสุด Top 5</h3>
+            <ul id="top5-modal-list" class="top5-modal-list"></ul>
+            <button type="button" class="btn secondary" onclick="closeTop5Modal()" style="padding: 8px 24px; font-size: 0.95rem;">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <script>
+        // คลังสถานการณ์จำลอง 9 กลุ่มสัญลักษณ์ GHS (กลุ่มละ 3 สถานการณ์ = 27 เหตุการณ์)
+        const SCENARIOS = [
+            // === กลุ่ม 1: วัตถุระเบิด (ghs1) ===
+            {
+                img: "images/ghs1.png",
+                tag: "💥 แจ้งเตือนแรงกระแทก",
+                text: "พบกล่องสารเคมีที่มีสัญลักษณ์นี้ตกกระแทกพื้นอย่างแรงและเริ่มมีควันขาวลอยออกมา คุณควรทำอย่างไรเป็นอันดับแรก?",
+                choices: [
+                    { text: "รีบอพยพคนออกจากพื้นที่ทันที กั้นเขตปลอดภัย และแจ้งทีมตอบโต้ภาวะฉุกเฉิน", score: 1.0, feedback: "ถูกต้องที่สุด! ความปลอดภัยของชีวิตต้องมาก่อน การอพยพและกั้นเขตคือหัวใจสำคัญ" },
+                    { text: "ตะโกนบอกให้ทุกคนก้มต่ำ แล้วรีบเข้าไปลากกล่องหลบมุมเพื่อไม่ให้กีดขวางทางเดิน", score: 0.5, partialTip: "การเตือนคนอื่นนั้นดี แต่การเสี่ยงเข้าไปใกล้กล่องที่อาจระเบิดได้นั้นอันตรายมาก ควรเน้นอพยพทันที!", feedback: "การเตือนคนอื่นเป็นเรื่องดี แต่การเข้าไปใกล้กล่องที่กำลังผิดปกติเสี่ยงต่ออันตรายถึงชีวิต" },
+                    { text: "นำผ้าเปียกไปคลุมกล่องไว้เพื่อดับควันแล้วถ่ายรูปรายงานหัวหน้างาน", score: 0.0, feedback: "ไม่ควรเข้าใกล้หรือสัมผัสเด็ดขาดเพราะอาจกระตุ้นให้เกิดการระเบิดรุนแรงขึ้น" },
+                    { text: "เปิดพัดลมระบายอากาศในห้องให้แรงที่สุดเพื่อไล่ควันออกไปนอกอาคาร", score: 0.0, feedback: "การเพิ่มการไหลเวียนอากาศอาจยิ่งกระตุ้นปฏิกิริยาและทำให้สารเคมีฟุ้งกระจาย" }
+                ],
+                explain: "สัญลักษณ์ 'วัตถุระเบิด' ห้ามเข้าใกล้ สัมผัส หรือเขย่าเมื่อเกิดความผิดปกติ ต้องอพยพและรักษาระยะห่างทันที"
+            },
+            {
+                img: "images/ghs1.png",
+                tag: "💥 ความเสี่ยงประกายไฟ",
+                text: "พบสะเก็ดไฟจากงานเชื่อมโลหะกระเด็นเข้าใกล้ตู้จัดเก็บสารเคมีที่มีสัญลักษณ์นี้ คุณต้องสั่งการอย่างไรทันที?",
+                choices: [
+                    { text: "สั่งหยุดงานเชื่อมทันที อพยพคนออกจากรัศมีอันตราย และแจ้งทีมความปลอดภัยเข้าตรวจสอบ", score: 1.0, feedback: "ยอดเยี่ยม! การตัดแหล่งความร้อนและอพยพพื้นที่ทันทีช่วยป้องกันหายนะได้" },
+                    { text: "รีบหาแผ่นไม้อัดมาวางกั้นระหว่างจุดเชื่อมกับตู้สารเคมี แล้วให้ช่างทำงานต่อให้เสร็จ", score: 0.5, partialTip: "แผ่นไม้อัดอาจติดไฟได้ง่ายจากสะเก็ดไฟ ควรหยุดงานและย้ายพื้นที่ทำงานอย่างเด็ดขาด", feedback: "ไม้อัดไม่สามารถกันสะเก็ดไฟได้และอาจกลายเป็นเชื้อเพลิงเพิ่มขึ้น ควรหยุดงานทันที" },
+                    { text: "ตะโกนเตือนช่างเชื่อมให้ระวัง แล้วคอยเอาน้ำสาดพื้นรอบๆ ตู้สารเคมี", score: 0.0, feedback: "การใช้น้ำไม่สามารถรับประกันความปลอดภัยได้และอาจเกิดปฏิกิริยาเคมีที่เป็นอันตราย" },
+                    { text: "ปล่อยให้ทำงานต่อไปเพราะตู้เก็บสารเคมีมีความหนาและทนความร้อนได้ดี", score: 0.0, feedback: "ประมาทเลินเล่อ สะเก็ดไฟความร้อนสูงสามารถทะลุหรือทำให้ตู้เกิดความร้อนสะสมจนระเบิดได้" }
+                ],
+                explain: "วัตถุระเบิดไวต่อความร้อนและประกายไฟมาก ต้องตัดแหล่งกำเนิดความร้อนและอพยพคนออกจากพื้นที่ทันที"
+            },
+            {
+                img: "images/ghs1.png",
+                tag: "💥 ภาชนะชำรุดบวมผิดรูป",
+                text: "ระหว่างตรวจคลังสินค้า พบภาชนะบรรจุสารเคมีสัญลักษณ์นี้มีสภาพบวมผิดรูปและมีรอยรั่วซึม ควรปฏิบัติอย่างไร?",
+                choices: [
+                    { text: "ห้ามเคลื่อนย้ายหรือเปิดฝาเอง ให้กั้นพื้นที่และแจ้งผู้เชี่ยวชาญเฉพาะทางเข้าจัดการ", score: 1.0, feedback: "ถูกต้อง! ภาชนะที่บวมผิดรูปมีความเสี่ยงสูงมาก ห้ามแตะต้องโดยเด็ดขาด" },
+                    { text: "สวมถุงมือหนาๆ แล้วค่อยๆ ยกไปวางไว้ที่ลานโล่งแจ้งหลังอาคารเพื่อความปลอดภัย", score: 0.5, partialTip: "แม้จะคิดถึงการย้ายที่ แต่การเคลื่อนย้ายภาชนะที่กำลังจะระเบิดด้วยตัวเองนั้นอันตรายเกินไป ควรปล่อยให้ผู้เชี่ยวชาญจัดการ", feedback: "การเคลื่อนย้ายภาชนะที่บวมผิดรูปอาจเกิดการกระแทกเล็กน้อยจนระเบิดได้ ห้ามเคลื่อนย้ายเอง" },
+                    { text: "ใช้เทปกาวพันรอบจุดที่รั่วซึมเพื่อไม่ให้สารเคมีระเหยออกมาเพิ่ม", score: 0.0, feedback: "อันตรายมาก แรงดันภายในอาจดันจนระเบิดออกทันทีจากการสัมผัสและปิดกั้น" },
+                    { text: "เปิดฝาภาชนะทิ้งไว้เพื่อระบายแรงดันแก๊สที่สะสมอยู่ภายในออกไป", score: 0.0, feedback: "การเปิดฝาอาจทำให้เกิดการเปลี่ยนแปลงความดันฉับพลันและจุดระเบิดได้ทันที" }
+                ],
+                explain: "ภาชนะวัตถุระเบิดที่เสียรูปอาจเกิดปฏิกิริยาและระเบิดได้ทันทีจากการเสียดสีหรือแรงสั่นสะเทือน ห้ามสัมผัสเองเด็ดขาด"
+            },
+
+            // === กลุ่ม 2: สารไวไฟ (ghs2) ===
+            {
+                img: "images/ghs2.png",
+                tag: "🔥 เสี่ยงเกิดเพลิงไหม้",
+                text: "สารเคมีชนิดนี้หกรั่วไหลบนพื้น ใกล้กับบริเวณที่ช่างกำลังทำงานเจียรเหล็กและมีประกายไฟ คุณต้องสั่งการอย่างไร?",
+                choices: [
+                    { text: "สั่งหยุดงานเจียรเหล็กและตัดแหล่งกำเนิดประกายไฟทั้งหมดทันที แล้วกั้นพื้นที่", score: 1.0, feedback: "ถูกต้อง! การตัดแหล่งกำเนิดประกายไฟคือสิ่งแรกที่ต้องทำเมื่อสารไวไฟรั่วไหล" },
+                    { text: "รีบนำพัดลมมาเป่าไล่ไอระเหยให้ออกไปนอกอาคาร แล้วให้ช่างทำงานต่อ", score: 0.5, partialTip: "การระบายอากาศเป็นเรื่องดี แต่การให้ช่างทำงานสร้างประกายไฟต่อไปนั้นเสี่ยงเกินไป ต้องสั่งหยุดงานทันที", feedback: "ห้ามให้มีการทำงานที่ก่อให้เกิดประกายไฟต่อเด็ดขาดแม้จะมีการระบายอากาศแล้ว" },
+                    { text: "ใช้สายยางฉีดน้ำแรงดันสูงฉีดไล่คราบสารเคมีให้ไหลลงท่อระบายน้ำ", score: 0.0, feedback: "สารไวไฟอาจลอยน้ำและกระจายวงกว้าง เกิดเพลิงไหม้ลุกลามใหญ่โตในระบบท่อระบายน้ำ" },
+                    { text: "นำกระดาษหนังสือพิมพ์มาซับสารเคมีที่หกแล้วนำไปทิ้งถังขยะ", score: 0.0, feedback: "กระดาษที่เปื้อนสารไวไฟจะกลายเป็นเชื้อเพลิงอย่างดีและอาจติดไฟได้เอง" }
+                ],
+                explain: "สัญลักษณ์ 'สารไวไฟ' ไอระเหยติดไฟได้ง่ายมาก ต้องกำจัดแหล่งกำเนิดประกายไฟทุกชนิดก่อนเข้าจัดการ"
+            },
+            {
+                img: "images/ghs2.png",
+                tag: "🔥 เลือกอุปกรณ์ดับเพลิง",
+                text: "เกิดเพลิงลุกไหม้ขนาดเล็กจากสารเคมีเหลวที่มีสัญลักษณ์นี้หกบนโต๊ะปฏิบัติการ คุณควรเลือกใช้ถังดับเพลิงชนิดใด?",
+                choices: [
+                    { text: "ถังดับเพลิงชนิดผงเคมีแห้ง (Dry Chemical) หรือก๊าซคาร์บอนไดออกไซด์ (CO2)", score: 1.0, feedback: "ถูกต้อง! เหมาะสำหรับดับไฟประเภทของเหลวไวไฟได้อย่างปลอดภัยและมีประสิทธิภาพ" },
+                    { text: "ถังดับเพลิงชนิดน้ำสะสมแรงดัน (Water Extinguisher) เพราะหาง่ายที่สุดในตึก", score: 0.0, feedback: "ห้ามใช้น้ำเด็ดขาด! จะทำให้สารไวไฟลอยน้ำและกระจายตัวทำให้ไฟลุกลาม" },
+                    { text: "ใช้ถังทรายดับไฟสาดลงบนกองเพลิงเพื่อกลบเปลวไฟและซับของเหลว", score: 0.5, partialTip: "ทรายใช้ได้ผลดีกับไฟขนาดเล็ก แต่มีข้อจำกัดเรื่องน้ำหนักและการจัดการคราบภายหลัง ถังเคมีหรือ CO2 เหมาะสมและปลอดภัยกว่า", feedback: "ทรายช่วยดับไฟขนาดเล็กได้ แต่การใช้ถังเคมีหรือ CO2 จะควบคุมเพลิงได้รวดเร็วและสะอาดกว่า" },
+                    { text: "ใช้ผ้าห่มธรรมดาคลุมเพื่อตัดออกซิเจนแล้วค่อยใช้น้ำราดซ้ำ", score: 0.0, feedback: "ผ้าห่มธรรมดาอาจติดไฟได้และห้ามใช้น้ำราดซ้ำกับสารเคมีไวไฟ" }
+                ],
+                explain: "ไฟที่เกิดจากของเหลวไวไฟ (Class B) ห้ามใช้น้ำฉีดเพราะจะทำให้สารไวไฟลอยแผ่ขยายวงกว้าง ควรใช้ผงเคมีแห้ง โฟม หรือ CO2"
+            },
+            {
+                img: "images/ghs2.png",
+                tag: "🔥 ป้องกันไฟฟ้าสถิต",
+                text: "ขณะถ่ายเทของเหลวที่มีสัญลักษณ์นี้จากถังโลหะใบใหญ่ลงภาชนะย่อย มาตรการใดจำเป็นที่สุดเพื่อป้องกันไฟลุกไหม้?",
+                choices: [
+                    { text: "ต่อสายดิน (Grounding) ระหว่างภาชนะทั้งสองเพื่อป้องกันประกายไฟจากไฟฟ้าสถิต", score: 1.0, feedback: "ถูกต้อง! การต่อสายดินช่วยป้องกันการสะสมของไฟฟ้าสถิตที่เป็นต้นเหตุของการจุดติดไฟ" },
+                    { text: "สวมถุงมือผ้าธรรมดาขณะเทสารเพื่อป้องกันความเย็นกัดมือ", score: 0.0, feedback: "ถุงมือผ้าไม่ช่วยป้องกันไฟฟ้าสถิตและอาจอมสารเคมีจนเป็นอันตรายต่อผิวหนัง" },
+                    { text: "เทสารให้ช้าที่สุดเท่าที่จะทำได้เพื่อให้เกิดการเสียดสีน้อยที่สุด", score: 0.5, partialTip: "การเทช้าช่วยลดประจุได้บ้าง แต่ไม่สามารถทดแทนการต่อสายดินได้ ซึ่งเป็นหัวใจสำคัญในการป้องกันไฟฟ้าสถิต", feedback: "การเทช้าช่วยลดการเกิดไฟฟ้าสถิตได้บ้าง แต่การต่อสายดินเป็นมาตรการบังคับที่จำเป็นที่สุด" },
+                    { text: "เปิดเครื่องปรับอากาศในห้องให้เย็นที่สุดเพื่อลดอุณหภูมิของไอระเหย", score: 0.0, feedback: "ไม่ได้ช่วยป้องกันการเกิดประกายไฟจากไฟฟ้าสถิตระหว่างการถ่ายเทสาร" }
+                ],
+                explain: "การไหลของของเหลวไวไฟทำให้เกิดไฟฟ้าสถิตสะสมจนเกิดประกายไฟได้ จึงต้องต่อสายดินทุกครั้งขณะถ่ายเทสาร"
+            },
+
+            // === กลุ่ม 3: สารออกซิไดซ์ (ghs3) ===
+            {
+                img: "images/ghs3.png",
+                tag: "⭕ ความเสี่ยงการลุกไหม้",
+                text: "พบถุงสารเคมีที่มีสัญลักษณ์นี้ฉีกขาดและหกอยู่ใกล้กองกระดาษลังและน้ำมันหล่อลื่น ควรจัดการอย่างไร?",
+                choices: [
+                    { text: "รีบแยกวัสดุติดไฟ (กระดาษ/น้ำมัน) ออกจากบริเวณนั้นทันที และเก็บกวาดด้วยอุปกรณ์ที่เหมาะสม", score: 1.0, feedback: "ยอดเยี่ยม! การกำจัดเชื้อเพลิงรอบๆ สารออกซิไดซ์ช่วยป้องกันการเกิดอัคคีภัยรุนแรง" },
+                    { text: "นำผ้าขี้ริ้วมาเช็ดทำความสะอาดแล้วนำไปซักน้ำเพื่อใช้ใหม่", score: 0.0, feedback: "สารออกซิไดซ์ที่ติดบนผ้าอาจทำให้ผ้าลุกไหม้เองได้เมื่อแห้ง ห้ามซักรวมกับผ้าทั่วไป" },
+                    { text: "ตักสารที่หกเก็บใส่ถุงพลาสติกธรรมดาแล้ววางกองไว้รวมกับขยะทั่วไปในโรงงาน", score: 0.5, partialTip: "การเก็บกวาดเป็นสิ่งถูกต้อง แต่ต้องใส่ภาชนะเฉพาะสำหรับสารเคมีอันตราย ห้ามทิ้งรวมกับขยะทั่วไปเด็ดขาด", feedback: "เก็บกวาดถูกต้องแต่ต้องบรรจุในภาชนะสำหรับสารเคมีอันตราย ห้ามทิ้งรวมกับขยะทั่วไป" },
+                    { text: "ฉีดน้ำปริมาณมากลงไปตรงจุดที่สารหกเพื่อเจือจางฤทธิ์ของสารออกซิไดซ์", score: 0.0, feedback: "สารออกซิไดซ์บางชนิดทำปฏิกิริยากับน้ำแล้วคายความร้อนสูงจนเกิดไฟไหม้ได้" }
+                ],
+                explain: "สัญลักษณ์ 'สารออกซิไดซ์' จะปล่อยออกซิเจนที่ช่วยเร่งให้วัสดุติดไฟลุกไหม้อย่างรุนแรงหรือระเบิดได้"
+            },
+            {
+                img: "images/ghs3.png",
+                tag: "⭕ เพลิงไหม้ในคลังสารเคมี",
+                text: "เกิดเพลิงไหม้ลุกลามในโซนจัดเก็บสารเคมีที่มีสัญลักษณ์นี้ เหตุใดไฟจึงรุนแรงและควบคุมได้ยากกว่าไฟทั่วไป?",
+                choices: [
+                    { text: "เพราะสารนี้ปลดปล่อยออกซิเจนออกมาเลี้ยงไฟเองได้ ทำให้ไฟลุกโชนแม้ในที่อับอากาศ", score: 1.0, feedback: "ถูกต้อง! สารออกซิไดซ์เป็นตัวให้ออกซิเจน ทำให้ไฟไหม้รุนแรงและดับยาก" },
+                    { text: "เพราะสารเคมีกลุ่มนี้มีส่วนผสมของน้ำมันเบนซินอยู่ภายในบรรจุภัณฑ์", score: 0.0, feedback: "ไม่ถูกต้อง สารออกซิไดซ์ไม่ได้มีส่วนผสมของน้ำมัน แต่ให้ก๊าซออกซิเจนซึ่งช่วยเร่งการเผาไหม้" },
+                    { text: "เพราะสารเคมีเหล่านี้มีสถานะเป็นก๊าซไวไฟสูง ทำให้ไฟกระจายตัวอย่างรวดเร็ว", score: 0.5, partialTip: "สารออกซิไดซ์ส่วนใหญ่เป็นของแข็งหรือของเหลว ไม่ใช่ก๊าซไวไฟ ความรุนแรงเกิดจากการปล่อยออกซิเจนช่วยเผาไหม้", feedback: "สารส่วนใหญ่เป็นของแข็งหรือเหลว ความรุนแรงเกิดจากการปลดปล่อยออกซิเจนมาเร่งการเผาไหม้" },
+                    { text: "เพราะสารทำปฏิกิริยากับแสงไฟในอาคารทำให้เกิดการระเบิดอย่างต่อเนื่อง", score: 0.0, feedback: "ไม่เกี่ยวกับแสงไฟ การลุกไหม้เกิดจากคุณสมบัติทางเคมีในการปลดปล่อยออกซิเจน" }
+                ],
+                explain: "สารออกซิไดซ์เป็นตัวให้ออกซิเจนชั้นดี ทำให้การดับไฟด้วยการคลุมเพื่อตัดอากาศทั่วไปไม่ได้ผล ต้องใช้น้ำปริมาณมากระบายความร้อน"
+            },
+            {
+                img: "images/ghs3.png",
+                tag: "⭕ การจัดการขยะปนเปื้อน",
+                text: "สารเคมีที่มีสัญลักษณ์นี้หกปนเปื้อนกับเศษขี้เลื่อยและผ้าเช็ดเครื่องจักรที่เปื้อนน้ำมัน คุณควรจัดการกากปนเปื้อนนี้อย่างไร?",
+                choices: [
+                    { text: "แยกใส่ภาชนะโลหะมีฝาปิดมิดชิดแยกต่างหาก ห้ามทิ้งรวมกับขยะทั่วไปเด็ดขาด", score: 1.0, feedback: "ถูกต้อง! การแยกเก็บในภาชนะโลหะป้องกันการลุกไหม้เองจากการทำปฏิกิริยา" },
+                    { text: "นำไปกองรวมกันไว้ที่ลานจอดรถกลางแจ้งเพื่อให้สารเคมีระเหยไปเองตามธรรมชาติ", score: 0.0, feedback: "อันตรายมาก อาจเกิดการลุกไหม้ขึ้นเองจากความร้อนของแสงแดดและปฏิกิริยาเคมี" },
+                    { text: "ใช้พลั่วตักใส่ถุงกระดาษแล้วนำไปฝังกลบหลังโรงงาน", score: 0.5, partialTip: "การตักเก็บเป็นจุดเริ่มต้นที่ดี แต่ห้ามใช้ถุงกระดาษและห้ามนำไปฝังกลบเองอย่างเด็ดขาด เป็นขยะอันตราย", feedback: "การเก็บกวาดถูกต้อง แต่ห้ามใช้ถุงกระดาษและห้ามนำไปฝังกลบเองเด็ดขาด ต้องส่งกำจัดอย่างถูกวิธี" },
+                    { text: "ราดด้วยน้ำยาล้างจานเพื่อลดความเข้มข้นของสารเคมีแล้วล้างลงท่อระบายน้ำ", score: 0.0, feedback: "น้ำยาล้างจานไม่สามารถทำลายฤทธิ์ออกซิไดซ์ได้ และห้ามปล่อยลงสู่แหล่งน้ำสาธารณะ" }
+                ],
+                explain: "สารออกซิไดซ์เมื่อสัมผัสกับสารอินทรีย์หรือน้ำมันอาจเกิดปฏิกิริยาคายความร้อนจนลุกไหม้ขึ้นเองในถังขยะได้"
+            },
+
+            // === กลุ่ม 4: ก๊าซบรรจุภายใต้ความดัน (ghs4) ===
+            {
+                img: "images/ghs4.png",
+                tag: "🧪 ท่อก๊าซรั่วไหล",
+                text: "ท่อก๊าซที่มีสัญลักษณ์นี้ล้มกระแทกพื้นจนวาล์วมีเสียงฟู่รั่วไหลในห้องเก็บของที่อากาศปิดทึบ คุณควรทำอย่างไร?",
+                choices: [
+                    { text: "อพยพออกจากห้องทันที ปิดกั้นทางเข้า และแจ้งผู้เชี่ยวชาญที่มีอุปกรณ์ป้องกันระบบหายใจ", score: 1.0, feedback: "ถูกต้องที่สุด! ความปลอดภัยในพื้นที่อับอากาศและการจัดการก๊าซรั่วต้องอาศัยผู้เชี่ยวชาญ" },
+                    { text: "กลั้นหายใจวิ่งเข้าไปหมุนปิดวาล์วและตั้งถังก๊าซขึ้น", score: 0.5, partialTip: "ความกล้าหาญเป็นสิ่งที่ดี แต่การเข้าไปในห้องปิดทึบที่มีก๊าซรั่วเสี่ยงต่อการหมดสติ ควรแจ้งทีมกู้ภัยดีกว่า", feedback: "การเข้าไปในห้องปิดที่มีก๊าซรั่วเสี่ยงต่อการหมดสติ ควรแจ้งทีมกู้ภัยที่มีอุปกรณ์ป้องกันเข้าจัดการ" },
+                    { text: "ดึงถังออกไปไว้กลางแจ้งแล้วใช้เทปกาวพันรอบวาล์วที่รั่ว", score: 0.0, feedback: "เทปกาวไม่สามารถต้านทานแรงดันก๊าซได้ และการเคลื่อนย้ายถังก๊าซที่ชำรุดอันตรายมาก" },
+                    { text: "เปิดสวิตช์พัดลมระบายอากาศในห้องให้แรงที่สุดเพื่อไล่ก๊าซออกไป", score: 0.0, feedback: "ประกายไฟจากสวิตช์ไฟอาจจุดระเบิดก๊าซที่รั่วไหลจนเกิดระเบิดรุนแรงได้" }
+                ],
+                explain: "ก๊าซภายใต้ความดันอาจพุ่งกระเด็นเป็นอันตรายหรือแทนที่ออกซิเจนจนหมดสติได้ ต้องอพยพออกจากพื้นที่อับอากาศทันที"
+            },
+            {
+                img: "images/ghs4.png",
+                tag: "🧪 ความร้อนใกล้ท่อก๊าซ",
+                text: "เกิดเพลิงไหม้ใกล้จุดวางท่อก๊าซที่มีสัญลักษณ์นี้และยังไม่สามารถขนย้ายออกได้ทัน อันตรายร้ายแรงที่สุดที่ต้องระวังคืออะไร?",
+                choices: [
+                    { text: "ความร้อนทำให้แรงดันภายในท่อพุ่งสูงจนท่อระเบิดแตกกระจายอย่างรุนแรง", score: 1.0, feedback: "ถูกต้อง! แรงดันที่เพิ่มขึ้นจากความร้อนอาจทำให้เกิดการระเบิดแบบ BLEVE" },
+                    { text: "ก๊าซภายในจะรั่วไหลออกมาทั้งหมดแล้วทำให้ไฟดับลงเนื่องจากขาดออกซิเจนในการเผาไหม้", score: 0.0, feedback: "ไม่ถูกต้อง ก๊าซส่วนใหญ่เป็นเชื้อเพลิง ยิ่งรั่วออกมาไฟยิ่งลุกไหม้รุนแรงขึ้น" },
+                    { text: "สีทาภายนอกท่อจะลอกล่อน ทำให้เกิดสนิมเหล็กกัดกร่อนเนื้อท่อจนบางลง", score: 0.5, partialTip: "ความร้อนทำให้สีเสียหายจริง แต่ไม่ใช่ความเสี่ยงระดับวิกฤตเท่ากับการระเบิดจากแรงดันภายใน", feedback: "สีภายนอกเสียหายจริง แต่ไม่ใช่ความเสี่ยงวิกฤตเท่ากับการระเบิดจากแรงดันภายในท่อ" },
+                    { text: "วาล์วของถังก๊าซจะแข็งตัวจนไม่สามารถเปิดใช้งานได้อีกต่อไปในอนาคต", score: 0.0, feedback: "ความร้อนจากไฟไหม้ไม่ทำให้วาล์วแข็งตัว แต่จะทำให้เสื่อมสภาพและระเบิด" }
+                ],
+                explain: "ท่อก๊าซภายใต้ความดันเมื่อได้รับความร้อนสูง แรงดันภายในจะขยายตัวเกินขีดจำกัดจนเกิดการระเบิดของภาชนะ (BLEVE)"
+            },
+            {
+                img: "images/ghs4.png",
+                tag: "🧪 การเคลื่อนย้ายท่อก๊าซ",
+                text: "ต้องเคลื่อนย้ายท่อก๊าซที่มีสัญลักษณ์นี้ไปยังจุดใช้งานอีกฝั่งของโรงงาน วิธีปฏิบัติใดปลอดภัยที่สุด?",
+                choices: [
+                    { text: "สวมฝาครอบวาล์วให้เรียบร้อย และใช้รถเข็นท่อก๊าซที่มีโซ่รัดยึดแน่นหนา", score: 1.0, feedback: "ถูกต้อง! มาตรฐานความปลอดภัยในการเคลื่อนย้ายถังก๊าซต้องมีฝาครอบและโซ่รัดเสมอ" },
+                    { text: "ช่วยกันยกถังขึ้นมาอุ้มคนละข้างแล้วเดินไปอย่างระมัดระวังไม่ให้หล่น", score: 0.5, partialTip: "การช่วยกันยกอาจทำได้ในกรณีจำเป็น แต่การใช้รถเข็นพร้อมโซ่รัดเป็นวิธีมาตรฐานที่ปลอดภัยที่สุด", feedback: "อาจทำได้ในกรณีจำเป็น แต่การใช้รถเข็นพร้อมโซ่รัดเป็นวิธีมาตรฐานที่ปลอดภัยที่สุด" },
+                    { text: "จับที่หัววาล์วแล้วเอียงถังกลิ้งไปตามพื้นเพื่อความรวดเร็วและประหยัดแรง", score: 0.0, feedback: "อันตรายร้ายแรง หากวาล์วหักถังก๊าซจะพุ่งเหมือนจรวดทำลายล้างทันที" },
+                    { text: "ลากถังก๊าซไปตามพื้นโดยใช้เชือกผูกที่ฐานของถัง", score: 0.0, feedback: "การลากอาจทำให้ถังกระแทกและเกิดความเสียหายต่อโครงสร้างหรือวาล์วได้" }
+                ],
+                explain: "หัววาล์วท่อก๊าซเป็นจุดที่เปราะบางที่สุด หากหล่นกระแทกจนวาล์วหัก ท่อก๊าซจะพุ่งเหมือนจรวดด้วยแรงดันมหาศาล"
+            },
+
+            // === กลุ่ม 5: สารกัดกร่อน (ghs5) ===
+            {
+                img: "images/ghs5.png",
+                tag: "🚑 ปฐมพยาบาลฉุกเฉิน",
+                text: "เพื่อนร่วมงานทำสารเคมีที่มีสัญลักษณ์นี้กระเด็นเข้าดวงตาและร้องด้วยความแสบปวด คุณต้องช่วยอย่างไรทันที?",
+                choices: [
+                    { text: "รีบพาไปล้างตาที่อ่างล้างตาฉุกเฉิน (Eyewash) ด้วยน้ำสะอาดต่อเนื่องอย่างน้อย 15 นาที", score: 1.0, feedback: "ยอดเยี่ยม! การล้างตาด้วยน้ำสะอาดปริมาณมากทันทีช่วยลดความเสียหายต่อดวงตาได้ดีที่สุด" },
+                    { text: "รีบหยอดยาหยอดตาบรรเทาอาการปวดแล้วพาไปพบแพทย์ทันที", score: 0.5, partialTip: "การไปพบแพทย์เป็นเรื่องถูก แต่ต้องล้างตาด้วยน้ำสะอาดก่อนอย่างน้อย 15 นาที ห้ามหยอดยาโดยไม่ล้างสารเคมีออก", feedback: "ต้องล้างตาด้วยน้ำสะอาดก่อนอย่างน้อย 15 นาที ห้ามหยอดยาโดยไม่ได้ล้างสารเคมีออก" },
+                    { text: "ใช้ผ้าเช็ดหน้าสะอาดเช็ดคราบสารเคมีออกจากดวงตาอย่างเบามือ", score: 0.0, feedback: "ห้ามใช้ผ้าเช็ดเด็ดขาด จะยิ่งถูสารเคมีให้ฝังลึกและทำลายกระจกตามากขึ้น" },
+                    { text: "นำน้ำยาล้างคอนแทคเลนส์มาล้างตาเพื่อสะเทินฤทธิ์ของสารเคมี", score: 0.0, feedback: "ห้ามใช้น้ำยาอื่นนอกจากน้ำสะอาด ต้องล้างด้วยน้ำเปล่าในปริมาณมากเท่านั้น" }
+                ],
+                explain: "สาร 'กัดกร่อน' ทำลายเนื้อเยื่อได้ในไม่กี่วินาที ต้องล้างด้วยน้ำสะอาดปริมาณมากต่อเนื่องอย่างน้อย 15 นาทีทันที"
+            },
+            {
+                img: "images/ghs5.png",
+                tag: "💧 สารเคมีหกรั่วไหล",
+                text: "สารเคมีชนิดนี้รั่วไหลออกจากแกลลอนลงบนพื้นโรงงานเป็นวงกว้าง ก่อนเข้าเก็บกวาดต้องเตรียมอุปกรณ์ใด?",
+                choices: [
+                    { text: "แว่นตานิรภัยแบบครอบ (Goggles) ถุงมือทนสารเคมี และชุดวัสดุดูดซับเฉพาะทาง (Spill Kit)", score: 1.0, feedback: "ถูกต้อง! การสวม PPE ที่เหมาะสมสำหรับการจัดการสารเคมีกัดกร่อนเป็นสิ่งบังคับ" },
+                    { text: "สวมหน้ากากอนามัยแบบผ้า ถุงมือยางธรรมดา และใช้ไม้กวาดกับที่ตักผง", score: 0.0, feedback: "ถุงมือยางและหน้ากากผ้าไม่สามารถป้องกันสารกัดกร่อนได้ อาจทะลุมาโดนผิวหนัง" },
+                    { text: "สวมเพียงถุงมือทนสารเคมีแล้วใช้กระดาษหนังสือพิมพ์จำนวนมากมาซับออก", score: 0.5, partialTip: "การใส่ถุงมือทนสารเคมีนั้นถูกต้อง แต่ยังขาดการป้องกันดวงตาและควรใช้วัสดุซับที่เหมาะสมไม่ใช่กระดาษพิมพ์", feedback: "แม้จะใส่ถุงมือทนสารเคมี แต่ยังขาดการป้องกันดวงตาและควรใช้วัสดุดูดซับเฉพาะทาง" },
+                    { text: "ไม่ต้องเตรียมอุปกรณ์ป้องกันเพราะสารนี้มีฤทธิ์กัดกร่อนเฉพาะกับโลหะเท่านั้น", score: 0.0, feedback: "เข้าใจผิดอย่างร้ายแรง สารกัดกร่อนทำลายเนื้อเยื่อร่างกายมนุษย์และสิ่งของทุกชนิด" }
+                ],
+                explain: "สารกัดกร่อนสามารถทะลุถุงมือผ้าและทำลายผิวหนัง/ดวงตาได้ ต้องใช้ PPE ทนสารเคมีและ Spill Kit เท่านั้น"
+            },
+            {
+                img: "images/ghs5.png",
+                tag: "⚗️ การผสมและเจือจางสาร",
+                text: "หากจำเป็นต้องเจือจางสารเคมีเข้มข้นที่มีสัญลักษณ์นี้กับน้ำ หลักการปฏิบัติที่ปลอดภัยคือข้อใด?",
+                choices: [
+                    { text: "ค่อยๆ เทสารเคมีลงในน้ำช้าๆ พร้อมคนเบาๆ (ห้ามเทน้ำลงในสารเข้มข้น)", score: 1.0, feedback: "ถูกต้อง! การเทสารลงในน้ำช่วยกระจายความร้อน ป้องกันการเดือดกระเด็น" },
+                    { text: "เทน้ำปริมาณมากลงไปในภาชนะสารเคมีเข้มข้นทีเดียวเพื่อความรวดเร็ว", score: 0.0, feedback: "อันตรายมาก เกิดความร้อนสูงฉับพลันจนน้ำเดือดและสารเคมีกระเด็นใส่หน้า" },
+                    { text: "ผสมทั้งสองอย่างในภาชนะพลาสติกแล้วปิดฝาเขย่าให้เข้ากันอย่างรวดเร็ว", score: 0.5, partialTip: "การใช้ภาชนะพลาสติกทนเคมีนั้นดี แต่การปิดฝาเขย่าจะทำให้เกิดแรงดันสะสมและระเบิดใส่ได้ ต้องค่อยๆ เทและคน", feedback: "ความร้อนจะทำให้เกิดแรงดันในภาชนะปิดและระเบิดใส่ได้ ต้องค่อยๆ เทและคนเบาๆ" },
+                    { text: "ใช้วิธีเทน้ำและสารเคมีผ่านกรวยพร้อมกันลงในขวดแก้ว", score: 0.0, feedback: "การผสมโดยไม่ควบคุมสัดส่วนและอัตราการไหลจะทำให้เกิดปฏิกิริยารุนแรงควบคุมไม่ได้" }
+                ],
+                explain: "การเทน้ำลงในกรดหรือสารกัดกร่อนเข้มข้นจะเกิดความร้อนสูงฉับพลันจนน้ำเดือดและกระเด็นใส่หน้าได้ ต้องเทสารลงในน้ำเสมอ"
+            },
+
+            // === กลุ่ม 6: พิษเฉียบพลัน (ghs6) ===
+            {
+                img: "images/ghs6.png",
+                tag: "☠️ ผู้ป่วยหมดสติ",
+                text: "พบพนักงานสูดดมไอระเหยสารเคมีที่มีสัญลักษณ์นี้จนล้มลงหมดสติในพื้นที่ปฏิบัติงาน คุณควรทำอย่างไร?",
+                choices: [
+                    { text: "แจ้งเหตุฉุกเฉินทันที ห้ามเข้าไปช่วยมือเปล่า ต้องสวมอุปกรณ์ป้องกันระบบหายใจก่อนเคลื่อนย้าย", score: 1.0, feedback: "ถูกต้อง! ความปลอดภัยของผู้ช่วยเหลือต้องมาก่อน ห้ามเข้าไปในพื้นที่อันตรายโดยไม่มีอุปกรณ์ป้องกัน" },
+                    { text: "รีบวิ่งเข้าไปอุ้มผู้ป่วยออกมาทันทีโดยกลั้นหายใจไว้", score: 0.5, partialTip: "ความปรารถนาดีในการช่วยเพื่อนร่วมงานเป็นสิ่งน่ายกย่อง แต่การกลั้นหายใจไม่สามารถป้องกันพิษเฉียบพลันได้ อาจทำให้หมดสติไปอีกคน", feedback: "การกลั้นหายใจไม่สามารถป้องกันพิษเฉียบพลันได้ อาจทำให้คุณหมดสติไปอีกคน" },
+                    { text: "เปิดประตูหน้าต่างทุกบานแล้วเข้าไปปฐมพยาบาลด้วยการผายปอดในจุดเกิดเหตุทันที", score: 0.0, feedback: "พื้นที่ยังมีการปนเปื้อนสูง การผายปอดจะทำให้ผู้ช่วยเหลือได้รับพิษเข้าไปเต็มๆ" },
+                    { text: "ตะโกนเรียกเพื่อนร่วมงานคนอื่นมาช่วยกันลากตัวผู้ป่วยออกมาโดยไม่ต้องใส่อุปกรณ์อะไร", score: 0.0, feedback: "เป็นการเพิ่มจำนวนผู้ได้รับอันตรายโดยใช่เหตุ ต้องให้ผู้เชี่ยวชาญพร้อมอุปกรณ์เข้าจัดการ" }
+                ],
+                explain: "สาร 'พิษเฉียบพลัน' อาจทำให้ผู้เข้าไปช่วยเหลือหมดสติตามไปด้วย ต้องป้องกันตัวเองก่อนเข้าพื้นที่เสมอ"
+            },
+            {
+                img: "images/ghs6.png",
+                tag: "☠️ เผลอกลืนกินสารพิษ",
+                text: "พบผู้ปฏิบัติงานเผลอกลืนกินสารเคมีที่มีสัญลักษณ์นี้เข้าไปโดยไม่ได้ตั้งใจ ขั้นตอนแรกที่ควรทำคืออะไร?",
+                choices: [
+                    { text: "รีบโทรแจ้งหน่วยแพทย์ฉุกเฉินพร้อมนำฉลากหรือเอกสาร SDS ของสารไปด้วย ห้ามล้วงคอให้อาเจียนเอง", score: 1.0, feedback: "ถูกต้อง! การส่งแพทย์พร้อมข้อมูลสารเคมีคือทางรอดที่ดีที่สุด ห้ามทำให้อาเจียนเด็ดขาด" },
+                    { text: "รีบล้วงคอให้ผู้ป่วยอาเจียนเอาสารเคมีออกมาให้หมดทันที แล้วค่อยกินไข่ขาวตาม", score: 0.0, feedback: "ห้ามทำให้อาเจียนเด็ดขาดเพราะสารพิษจะกัดทางเดินอาหารซ้ำสองหรือสำลักเข้าปอด" },
+                    { text: "ให้ผู้ป่วยดื่มน้ำเปล่าหรือนมมากๆ เพื่อเจือจางสารเคมีในกระเพาะอาหาร", score: 0.5, partialTip: "การดื่มน้ำอาจช่วยได้ในบางกรณี แต่ต้องอยู่ภายใต้คำแนะนำของแพทย์ ห้ามให้ดื่มเองโดยพลการเพราะอาจเกิดปฏิกิริยา", feedback: "ห้ามให้ดื่มน้ำหรือนมเองโดยพลการเพราะอาจเกิดปฏิกิริยาเคมีเพิ่มอันตราย" },
+                    { text: "พาผู้ป่วยไปส่งห้องพยาบาลของโรงงานแล้วรอให้พยาบาลวินิจฉัยอาการ", score: 0.0, feedback: "เสียเวลาเกินไปสำหรับสารพิษเฉียบพลัน ต้องโทรเรียกรถพยาบาลและนำ SDS ไปด้วยทันที" }
+                ],
+                explain: "การบังคับให้อาเจียนอาจทำให้สารพิษไหลย้อนกลับมาทำลายหลอดอาหารหรือสำลักเข้าปอด ต้องส่งแพทย์พร้อมฉลากสารทันที"
+            },
+            {
+                img: "images/ghs6.png",
+                tag: "☠️ สารพิษสัมผัสผิวหนัง",
+                text: "สารเคมีที่มีสัญลักษณ์นี้หกใส่ผิวหนังโดยตรง แม้ยังไม่รู้สึกแสบหรือระคายเคืองทันที แต่เหตุใดจึงต้องรีบล้างออกทันที?",
+                choices: [
+                    { text: "เพราะสารพิษเฉียบพลันสามารถดูดซึมผ่านผิวหนังเข้าสู่กระแสเลือดและเป็นอันตรายถึงชีวิตได้", score: 1.0, feedback: "ถูกต้อง! สารพิษหลายชนิดดูดซึมผ่านผิวหนังได้รวดเร็วโดยไม่ออกฤทธิ์กัดกร่อนให้รู้ตัว" },
+                    { text: "เพราะสารเคมีจะทำปฏิกิริยากับแสงแดดแล้วเปลี่ยนเป็นสีดำถาวรบนผิวหนัง", score: 0.0, feedback: "ไม่ใช่เรื่องของสีผิว แต่เป็นเรื่องของการซึมเข้าสู่ระบบภายในร่างกายจนถึงแก่ชีวิต" },
+                    { text: "เพราะจะทำให้เกิดตุ่มพองน้ำขนาดใหญ่และแผลเป็นในภายหลังหากปล่อยทิ้งไว้", score: 0.5, partialTip: "การเกิดแผลเป็นอาจเป็นไปได้ แต่ความเสี่ยงที่สำคัญที่สุดคือการดูดซึมสารพิษเข้าสู่กระแสเลือด ซึ่งอันตรายถึงชีวิต", feedback: "ความเสี่ยงที่สำคัญที่สุดคือการดูดซึมสารพิษเข้าสู่กระแสเลือด ซึ่งอันตรายถึงชีวิต" },
+                    { text: "เพราะกลิ่นของสารจะติดตัวไปตลอดทั้งวันหากไม่รีบล้างออกด้วยแอลกอฮอล์", score: 0.0, feedback: "เรื่องกลิ่นเป็นเรื่องเล็กน้อย ประเด็นสำคัญคือความเป็นพิษร้ายแรงที่อาจซึมเข้าสู่ร่างกาย" }
+                ],
+                explain: "สารพิษเฉียบพลันหลายชนิดไม่กัดกร่อนผิวหนัง แต่ซึมผ่านรูขุมขนเข้าสู่กระแสเลือดได้รวดเร็ว ต้องรีบล้างด้วยน้ำสะอาดทันที"
+            },
+
+            // === กลุ่ม 7: การระคายเคือง / อันตราย (ghs7) ===
+            {
+                img: "images/ghs7.png",
+                tag: "⚠️ สัมผัสผิวหนัง",
+                text: "สารเคมีที่มีสัญลักษณ์นี้หกเปื้อนแขนและเสื้อผ้าจนเริ่มมีอาการแสบแดงและระคายเคือง ควรปฏิบัติอย่างไร?",
+                choices: [
+                    { text: "รีบถอดเสื้อผ้าที่เปื้อนออก และล้างผิวหนังด้วยน้ำสะอาดจำนวนมาก หากไม่ดีขึ้นให้พบแพทย์", score: 1.0, feedback: "ถูกต้อง! การกำจัดเสื้อผ้าที่ปนเปื้อนและล้างด้วยน้ำสะอาดช่วยหยุดการระคายเคืองได้" },
+                    { text: "นำผ้าสะอาดมาเช็ดคราบสารเคมีออกแล้วทายาหม่องหรือน้ำมันนวดเพื่อบรรเทาอาการแสบร้อน", score: 0.0, feedback: "ห้ามทายาใดๆ ทับลงบนสารเคมี ต้องล้างออกด้วยน้ำสะอาดปริมาณมากเท่านั้น" },
+                    { text: "ใช้น้ำส้มสายชูมาล้างบริเวณที่โดนสารเคมีเพื่อสะเทินฤทธิ์ความเป็นด่าง", score: 0.5, partialTip: "การพยายามสะเทินฤทธิ์เองอาจก่อให้เกิดความร้อนและทำลายผิวหนังเพิ่มขึ้น ควรล้างด้วยน้ำเปล่าสะอาดเท่านั้น", feedback: "ห้ามใช้สารอื่นมาล้างเพื่อสะเทินฤทธิ์เองเพราะอาจเกิดความร้อนทำลายผิวหนังเพิ่ม" },
+                    { text: "ปล่อยทิ้งไว้สักพักให้แห้งไปเองแล้วค่อยไปอาบน้ำตอนเลิกงาน", score: 0.0, feedback: "สารเคมีจะยิ่งซึมเข้าสู่ผิวหนังและทำให้อาการแพ้รุนแรงขึ้นเรื่อยๆ" }
+                ],
+                explain: "สารที่ก่อให้เกิด 'การระคายเคือง' ต้องรีบขจัดออกจากผิวหนังและเสื้อผ้าด้วยการล้างน้ำสะอาดทันที"
+            },
+            {
+                img: "images/ghs7.png",
+                tag: "⚠️ สูดดมไอระเหย",
+                text: "ขณะใช้งานสารเคมีที่มีสัญลักษณ์นี้ในห้องที่พัดลมดูดอากาศขัดข้อง คุณเริ่มแสบจมูก ระคายคอ และเวียนศีรษะ ควรทำอย่างไร?",
+                choices: [
+                    { text: "หยุดทำงานทันที ออกไปสูดอากาศบริสุทธิ์ภายนอกอาคาร และแจ้งซ่อมระบบระบายอากาศก่อนกลับเข้าทำ", score: 1.0, feedback: "ถูกต้อง! การออกจากพื้นที่อันตรายทันทีเมื่อมีอาการผิดปกติช่วยป้องกันอันตรายต่อระบบทางเดินหายใจ" },
+                    { text: "หยิบหน้ากากอนามัยแบบผ้ามาสวมใส่เพื่อป้องกันไม่ให้สูดดมกลิ่นเข้าไปเพิ่ม แล้วทำงานต่อ", score: 0.0, feedback: "หน้ากากผ้าไม่สามารถกรองไอระเหยสารเคมีได้ ต้องหยุดงานและออกจากพื้นที่ทันที" },
+                    { text: "เปิดประตูหน้าต่างให้กว้างขึ้นแล้วกลั้นหายใจทำงานส่วนที่เหลือให้เสร็จอย่างรวดเร็ว", score: 0.5, partialTip: "การเปิดระบายอากาศเป็นเรื่องดี แต่การฝืนกลั้นหายใจทำงานต่อในสภาพแวดล้อมที่เป็นพิษนั้นอันตรายมาก", feedback: "การฝืนทำงานต่อในสภาพแวดล้อมที่เป็นพิษเป็นอันตรายต่อสุขภาพอย่างยิ่ง" },
+                    { text: "นั่งพักในห้องนั้นสักครู่จนกว่าอาการเวียนศีรษะจะหายไปแล้วค่อยทำงานต่อ", score: 0.0, feedback: "การยังอยู่ในพื้นที่ที่มีไอระเหยจะยิ่งทำให้อาการแย่ลงและอาจหมดสติได้" }
+                ],
+                explain: "ไอระเหยของสารกลุ่มนี้ระคายเคืองระบบทางเดินหายใจและทำให้มึนงงจนเกิดอุบัติเหตุซ้ำซ้อนได้ ต้องรีบออกจากพื้นที่ทันที"
+            },
+            {
+                img: "images/ghs7.png",
+                tag: "⚠️ ละอองสารเข้าตา",
+                text: "ละอองสารเคมีที่มีสัญลักษณ์นี้ฟุ้งเข้าตาขณะเปิดฝาภาชนะ ทำให้แสบตาและน้ำตาไหล ควรทำอย่างไร?",
+                choices: [
+                    { text: "ล้างตาด้วยน้ำสะอาดหรือน้ำยาล้างตาฉุกเฉินทันที โดยลืมตาให้น้ำไหลผ่านและห้ามขยี้ตาเด็ดขาด", score: 1.0, feedback: "ยอดเยี่ยม! การล้างตาอย่างถูกวิธีและห้ามขยี้ตาช่วยป้องกันความเสียหายต่อกระจกตา" },
+                    { text: "ใช้ปลายนิ้วขยี้ตาเบาๆ เพื่อไล่น้ำตาและสารเคมีให้ออกมา แล้วหยอดยาล้างตา", score: 0.0, feedback: "ห้ามขยี้ตาเด็ดขาด จะทำให้สารเคมีครูดกับกระจกตาจนเกิดแผลอักเสบฉกรรจ์" },
+                    { text: "หลับตาแน่นๆ แล้วให้เพื่อนช่วยหยดน้ำเกลือล้างแผลเข้าไปในตา", score: 0.5, partialTip: "การใช้น้ำเกลือล้างแผลพอใช้ได้ แต่ต้องลืมตาให้น้ำไหลผ่านในปริมาณมาก ห้ามหลับตาแน่นขณะล้าง", feedback: "ต้องลืมตาให้น้ำไหลผ่านในปริมาณมาก ห้ามหลับตาแน่นขณะทำการล้างตา" },
+                    { text: "เงยหน้าขึ้นแล้วให้เพื่อนใช้กระดาษทิชชู่ซับน้ำตาและสารเคมีออกจากหางตา", score: 0.0, feedback: "กระดาษทิชชู่อาจมีเศษและสารเคมีอาจซึมเข้าสู่เนื้อเยื่อตาเพิ่มขึ้น" }
+                ],
+                explain: "การขยี้ตาจะทำให้สารเคมีเสียดสีและทำลายกระจกตามากขึ้น ต้องล้างด้วยน้ำสะอาดทันที"
+            },
+
+            // === กลุ่ม 8: อันตรายต่อสุขภาพรุนแรง (ghs8) ===
+            {
+                img: "images/ghs8.png",
+                tag: "🫁 ป้องกันสุขภาพระยะยาว",
+                text: "คุณได้รับมอบหมายให้แบ่งบรรจุสารเคมีที่มีสัญลักษณ์นี้ลงในขวดย่อย มาตรการใดสำคัญที่สุด?",
+                choices: [
+                    { text: "ปฏิบัติงานภายในตู้ดูดควัน (Fume Hood) และสวมหน้ากากกรองไอสารเคมีที่เหมาะสม", score: 1.0, feedback: "ถูกต้อง! การควบคุมสภาพแวดล้อมด้วยตู้ดูดควันและ PPE ป้องกันสารก่อมะเร็งได้อย่างมีประสิทธิภาพ" },
+                    { text: "เปิดหน้าต่างห้องทำงานไว้ให้ลมโกรก แล้วสวมหน้ากากอนามัยธรรมดาขณะปฏิบัติงาน", score: 0.0, feedback: "หน้ากากอนามัยธรรมดาและลมธรรมชาติไม่เพียงพอต่อการป้องกันสารอันตรายรุนแรง" },
+                    { text: "กลั้นหายใจขณะเทสารแต่ละครั้งเพื่อไม่ให้สูดดมไอระเหยเข้าสู่ปอด", score: 0.5, partialTip: "ความพยายามในการหลีกเลี่ยงการสูดดมเป็นสิ่งที่ดี แต่ไม่สามารถทำได้ตลอดกระบวนการทำงาน ต้องใช้ระบบดูดควันและหน้ากากที่ถูกต้อง", feedback: "ไม่สามารถกลั้นหายใจได้ตลอดการทำงาน ต้องใช้ตู้ดูดควันและหน้ากากที่ได้มาตรฐาน" },
+                    { text: "สวมชุดกันฝนเพื่อป้องกันไม่ให้สารเคมีกระเด็นโดนเสื้อผ้าและผิวหนัง", score: 0.0, feedback: "ชุดกันฝนไม่สามารถป้องกันการซึมผ่านของไอระเหยสารเคมีอันตรายได้" }
+                ],
+                explain: "สัญลักษณ์ 'อันตรายต่อสุขภาพรุนแรง' (เช่น ก่อมะเร็ง/ทำลายอวัยวะ) ต้องควบคุมไอระเหยด้วยตู้ดูดควันและ PPE เฉพาะทาง"
+            },
+            {
+                img: "images/ghs8.png",
+                tag: "🫁 ผงสารเคมีหกฟุ้งกระจาย",
+                text: "ภาชนะบรรจุผงสารเคมีที่มีสัญลักษณ์นี้แตกหล่นบนพื้น วิธีเก็บกวาดที่ปลอดภัยที่สุดคือข้อใด?",
+                choices: [
+                    { text: "สวมหน้ากากกรองอนุภาคประสิทธิภาพสูงและใช้เครื่องดูดฝุ่นกรอง HEPA หรือซับแบบเปียก ห้ามใช้ไม้กวาด", score: 1.0, feedback: "ถูกต้อง! การกักเก็บฝุ่นไม่ให้ฟุ้งกระจายด้วยวิธีเปียกหรือเครื่องดูดฝุ่น HEPA เป็นวิธีที่ถูกต้องที่สุด" },
+                    { text: "ใช้ไม้กวาดดอกหญ้ากวาดรวมใส่ที่ตักผงอย่างระมัดระวังไม่ให้ฝุ่นฟุ้ง", score: 0.0, feedback: "ห้ามใช้ไม้กวาดเด็ดขาด จะทำให้ฝุ่นพิษฟุ้งกระจายสู่อากาศและสูดดมเข้าไป" },
+                    { text: "ใช้เครื่องเป่าลมไล่ผงสารเคมีไปรวมกันที่มุมห้องแล้วค่อยตักทิ้ง", score: 0.0, feedback: "อันตรายขั้นสุด การเป่าลมจะทำให้สารพิษฟุ้งกระจายไปทั่วทั้งอาคาร" },
+                    { text: "นำน้ำมาราดให้เปียกโชกแล้วใช้ไม้ถูพื้นธรรมดาถูทำความสะอาด", score: 0.5, partialTip: "การทำให้เปียกเพื่อลดฝุ่นเป็นความคิดที่ดี แต่ต้องใช้สารละลายที่เหมาะสมและเก็บกากด้วยวิธีพิเศษ ไม่ใช่แค่ถูพื้นธรรมดา", feedback: "แม้จะใช้วิธีเปียกแต่การจัดการกากสารพิษต้องใช้ขั้นตอนพิเศษ ไม่ใช่แค่ถูพื้นธรรมดา" }
+                ],
+                explain: "การใช้ไม้กวาดหรือลมเป่าจะทำให้ผงสารก่อมะเร็งหรือพิษต่ออวัยวะฟุ้งกระจายเข้าสู่ระบบทางเดินหายใจ"
+            },
+            {
+                img: "images/ghs8.png",
+                tag: "🫁 สุขอนามัยหลังปฏิบัติงาน",
+                text: "หลังเสร็จสิ้นการทำงานกับสารเคมีที่มีสัญลักษณ์นี้ ก่อนออกไปพักรับประทานอาหารหรือดื่มน้ำ ต้องปฏิบัติอย่างไร?",
+                choices: [
+                    { text: "ถอดอุปกรณ์ป้องกันตามขั้นตอน และล้างมือ ล้างหน้าให้สะอาดทุกครั้งเพื่อป้องกันสารตกค้าง", score: 1.0, feedback: "ยอดเยี่ยม! การรักษาความสะอาดและสุขอนามัยส่วนบุคคลช่วยป้องกันการปนเปื้อนเข้าสู่ร่างกาย" },
+                    { text: "ใช้แอลกอฮอล์เจลล้างมือแล้วเดินไปรับประทานอาหารได้ทันที", score: 0.5, partialTip: "แอลกอฮอล์เจลช่วยฆ่าเชื้อโรคได้ แต่ไม่สามารถล้างหรือทำลายสารเคมีตกค้างบนมือได้ ต้องล้างด้วยน้ำและสบู่", feedback: "แอลกอฮอล์เจลไม่สามารถล้างสารเคมีตกค้างได้ ต้องล้างด้วยน้ำและสบู่เท่านั้น" },
+                    { text: "สะบัดเสื้อผ้าทำงานให้ฝุ่นออกให้หมด แล้วเดินไปโรงอาหารโดยไม่ต้องล้างมือ", score: 0.0, feedback: "การสะบัดจะทำให้สารพิษฟุ้งกระจาย และการไม่ล้างมือทำให้กินสารพิษเข้าไปโดยตรง" },
+                    { text: "ถอดเฉพาะถุงมือออกแล้วเก็บไว้ในกระเป๋ากางเกงเพื่อนำมาใช้ใหม่ในวันพรุ่งนี้", score: 0.0, feedback: "ถุงมืออาจมีการปนเปื้อน ห้ามเก็บไว้ในกระเป๋าและห้ามนำมาใช้ซ้ำหากไม่ได้รับอนุญาต" }
+                ],
+                explain: "สารกลุ่มนี้มีพิษสะสมระยะยาว การล้างมือและใบหน้าด้วยน้ำและสบู่ช่วยป้องกันการปนเปื้อนเข้าสู่ร่างกายผ่านอาหารและน้ำดื่ม"
+            },
+
+            // === กลุ่ม 9: อันตรายต่อสิ่งแวดล้อม (ghs9) ===
+            {
+                img: "images/ghs9.png",
+                tag: "🐟 รั่วไหลใกล้แหล่งน้ำ",
+                text: "ถังสารเคมีที่มีสัญลักษณ์นี้รั่วไหลอยู่บนลานจอดรถและกำลังไหลมุ่งหน้าไปยังท่อระบายน้ำสาธารณะ ต้องทำอย่างไร?",
+                choices: [
+                    { text: "รีบนำพนังกั้นหรือวัสดุดูดซับปิดล้อมปากท่อระบายน้ำไว้ ห้ามฉีดน้ำล้างลงท่อเด็ดขาด", score: 1.0, feedback: "ถูกต้อง! การกักกันไม่ให้สารเคมีไหลลงสู่ระบบระบายน้ำสาธารณะช่วยปกป้องสิ่งแวดล้อมได้" },
+                    { text: "รีบฉีดน้ำแรงดันสูงไล่สารเคมีให้เจือจางที่สุดแล้วค่อยปล่อยไหลลงท่อระบายน้ำ", score: 0.0, feedback: "ห้ามปล่อยลงท่อเด็ดขาด การเจือจางไม่ช่วยลดปริมาณสารพิษรวม และสร้างมลพิษวงกว้าง" },
+                    { text: "ใช้ทรายหรือดินบริเวณใกล้เคียงมาทำเป็นคันกั้นชะลอการไหล แล้วโทรแจ้งหน่วยงานสิ่งแวดล้อม", score: 0.5, partialTip: "การทำคันกั้นชะลอการไหลเป็นสิ่งที่ดี แต่การใช้วัสดุดูดซับเฉพาะทางและปิดกั้นปากท่ออย่างมิดชิดเป็นสิ่งที่ต้องทำควบคู่กัน", feedback: "การกั้นชะลอการไหลเป็นสิ่งที่ดี แต่ต้องใช้วัสดุดูดซับและปิดกั้นปากท่ออย่างมิดชิดด้วย" },
+                    { text: "ปล่อยให้ไหลลงท่อไปก่อนเนื่องจากเป็นพื้นที่รับผิดชอบของเทศบาลไม่ใช่โรงงานเรา", score: 0.0, feedback: "ละเลยหน้าที่และผิดกฎหมายสิ่งแวดล้อมอย่างร้ายแรง ต้องรับผิดชอบและป้องกันทันที" }
+                ],
+                explain: "สัญลักษณ์ 'อันตรายต่อสิ่งแวดล้อม' เป็นพิษรุนแรงต่อสิ่งมีชีวิตในน้ำ ต้องกักกันไม่ให้ปนเปื้อนลงแหล่งน้ำเด็ดขาด"
+            },
+            {
+                img: "images/ghs9.png",
+                tag: "🐟 กำจัดวัสดุดูดซับที่ใช้แล้ว",
+                text: "หลังจากใช้ทรายหรือวัสดุดูดซับ (Absorbent) เก็บกู้สารเคมีที่มีสัญลักษณ์นี้จนแห้งแล้ว ควรจัดการกากวัสดุดูดซับอย่างไร?",
+                choices: [
+                    { text: "เก็บรวบรวมใส่ถังขยะอันตรายที่ปิดมิดชิด ติดป้ายระบุชัดเจน เพื่อส่งกำจัดอย่างถูกวิธี", score: 1.0, feedback: "ถูกต้อง! กากวัสดุที่ปนเปื้อนถือเป็นของเสียอันตราย ต้องจัดเก็บและกำจัดตามกฎหมาย" },
+                    { text: "นำไปเทรวมกับดินในแปลงต้นไม้เพราะดูดซับจนแห้งแล้วไม่มีอันตราย", score: 0.0, feedback: "สารพิษจะชะล้างลงสู่ดินและแหล่งน้ำ ทำลายระบบนิเวศและห่วงโซ่อาหาร" },
+                    { text: "ใส่ถุงดำแล้วนำไปทิ้งรวมกับขยะทั่วไปเพื่อให้รถขยะเทศบาลนำไปฝังกลบ", score: 0.5, partialTip: "การเก็บใส่ถุงเป็นขั้นตอนแรก แต่ห้ามทิ้งรวมกับขยะทั่วไปเด็ดขาด ต้องส่งกำจัดเป็นของเสียอันตราย", feedback: "การเก็บใส่ถุงถูกต้อง แต่ห้ามทิ้งรวมกับขยะทั่วไปเด็ดขาด ต้องส่งกำจัดเป็นของเสียอันตราย" },
+                    { text: "นำไปตากแดดให้แห้งสนิทแล้วนำกลับมาใช้ซับสารเคมีได้อีกครั้ง", score: 0.0, feedback: "สารพิษยังคงตกค้างอยู่ ไม่สามารถนำกลับมาใช้ซ้ำได้และอาจระเหยเป็นอันตราย" }
+                ],
+                explain: "วัสดุดูดซับที่ปนเปื้อนสารพิษต่อสิ่งแวดล้อมถือเป็น 'ของเสียอันตราย' หากนำไปฝังกลบทั่วไปสารพิษจะชะล้างลงสู่แหล่งน้ำใต้ดิน"
+            },
+            {
+                img: "images/ghs9.png",
+                tag: "🐟 การล้างภาชนะบรรจุ",
+                text: "เมื่อใช้สารเคมีที่มีสัญลักษณ์นี้หมดแกลลอนแล้ว น้ำที่ล้างทำความสะอาดภายในภาชนะควรจัดการอย่างไร?",
+                choices: [
+                    { text: "รวบรวมน้ำล้างส่งเข้าสู่ระบบบำบัดน้ำเสียอุตสาหกรรมหรือกำจัดเป็นของเสียอันตราย", score: 1.0, feedback: "ยอดเยี่ยม! น้ำล้างภาชนะที่มีสารพิษตกค้างต้องได้รับการบำบัดอย่างถูกต้องตามมาตรฐาน" },
+                    { text: "เทน้ำล้างลงในรางระบายน้ำฝนข้างอาคารเพราะเป็นเพียงน้ำล้างเจือจาง", score: 0.0, feedback: "ความผิดทางกฎหมายสิ่งแวดล้อม ห้ามปล่อยน้ำปนเปื้อนสารเคมีลงสู่ธรรมชาติ" },
+                    { text: "นำน้ำล้างไปรดน้ำต้นไม้รอบโรงงานเพื่อให้ดินช่วยกรองสารพิษตามธรรมชาติ", score: 0.5, partialTip: "ดินไม่สามารถกรองสารพิษประเภทนี้ได้และจะทำให้พืชตายหรือสะสมพิษในห่วงโซ่อาหาร ต้องส่งระบบบำบัดเท่านั้น", feedback: "ดินไม่สามารถกรองสารพิษนี้ได้ จะทำให้พืชตายและสารพิษสะสมในสิ่งแวดล้อม" },
+                    { text: "ทิ้งแกลลอนเปล่าไว้กลางแจ้งให้ฝนชะล้างทำความสะอาดไปเอง", score: 0.0, feedback: "เป็นการกระทำที่มักง่ายและก่อให้เกิดมลพิษต่อแหล่งน้ำสาธารณะอย่างต่อเนื่อง" }
+                ],
+                explain: "สารกลุ่มนี้แม้เจือจางในน้ำล้างภาชนะก็ยังเป็นพิษต่อปลาและระบบนิเวศทางน้ำ ห้ามปล่อยลงสู่สิ่งแวดล้อมโดยตรง"
+            }
+        ];
+
+        const LEVELS = {
+            easy:   { label: 'Trainee',   count: 6,  readTime: 10, time: 15, hearts: Infinity, choicesCount: 3, baseScore: 100, comboStep: 30, timeMult: 5, flawlessBonus: 0,   hideTimer: true,  timeoutIsFail: false },
+            medium: { label: 'Responder', count: 8,  readTime: 10, time: 15, hearts: 1,        choicesCount: 3, baseScore: 150, comboStep: 40, timeMult: 6, flawlessBonus: 300, hideTimer: false, timeoutIsFail: true },
+            hard:   { label: 'Commander', count: 10, readTime: 10, time: 20, hearts: 1,        choicesCount: 4, baseScore: 200, comboStep: 50, timeMult: 5, flawlessBonus: 500, hideTimer: false, timeoutIsFail: true }
+        };
+
+        let currentLevel = 'easy';
+        let deck = [], idx = 0, score = 0, correctCount = 0, hearts = Infinity, combo = 0, isFlawless = true;
+        let readLeft = 0, timeLeft = 0, timerId = null;
+        let loadingTimeoutId = null, loadingPctInterval = null;
+        let completedThisRound = false;
+        let isBgmMuted = localStorage.getItem('ghs_bgm_muted') === '1';
+        let isSfxMuted = localStorage.getItem('ghs_sfx_muted') === '1';
+        let audioCtx = null;
+
+        const themeBtn = document.getElementById('theme-btn');
+        const bgmBtn = document.getElementById('bgm-btn');
+        const sfxBtn = document.getElementById('sfx-btn');
+        const loadingBox = document.getElementById('loading-box');
+        const loadingBarFill = document.getElementById('loading-bar-fill');
+        const loadingPctEl = document.getElementById('loading-pct');
+        const timerBarWrap = document.getElementById('timer-bar-wrap');
+        const playBody = document.getElementById('play-body');
+        const incidentCard = document.getElementById('incident-card');
+        const readingBox = document.getElementById('reading-box');
+        const readingStatusEl = document.getElementById('reading-status');
+        const choicesList = document.getElementById('choices-list');
+
+        const newRecordBadge = document.getElementById('new-record-badge');
+        const newRecordForm = document.getElementById('new-record-form');
+        const recordNameInput = document.getElementById('record-name-input');
+        const saveRecordNameBtn = document.getElementById('save-record-name-btn');
+        const recordSavedMsg = document.getElementById('record-saved-msg');
+        const bestSummaryLine = document.getElementById('best-summary-line');
+
+        // ================= ระบบสุ่มเพลงประกอบ (MP3 พิมพ์เล็กทั้งหมด) =================
+        const bgm = document.getElementById('bgm');
+        bgm.volume = 0.35;
+
+        const BGM_PLAYLIST = [
+            "sounds/epicasy.mp3",
+            "sounds/cinematic.mp3",
+            "sounds/colossal.mp3",
+            "sounds/iconic.mp3",
+            "sounds/wherewebelong.mp3",
+            "sounds/adventuresbegin.mp3",
+            "sounds/heroes.mp3",
+            "sounds/castle.mp3",
+            "sounds/champions.mp3"
+        ];
+        let lastBgmIndex = -1;
+
+        function playRandomBgm() {
+            if (isBgmMuted) return;
+            let nextIndex;
+            do {
+                nextIndex = Math.floor(Math.random() * BGM_PLAYLIST.length);
+            } while (BGM_PLAYLIST.length > 1 && nextIndex === lastBgmIndex);
+
+            lastBgmIndex = nextIndex;
+            bgm.src = BGM_PLAYLIST[nextIndex];
+            bgm.currentTime = 0;
+            bgm.play().catch(() => {});
+        }
+
+        bgm.addEventListener('ended', () => {
+            if (!isBgmMuted && document.getElementById('play-screen').classList.contains('active')) {
+                playRandomBgm();
+            }
+        });
+
+        function updateAudioButtonsUI() {
+            bgmBtn.textContent = isBgmMuted ? '🎵 ดนตรี: ปิด' : '🎵 ดนตรี: เปิด';
+            bgmBtn.classList.toggle('muted', isBgmMuted);
+            sfxBtn.textContent = isSfxMuted ? '🔇 เอฟเฟค: ปิด' : '🔊 เอฟเฟค: เปิด';
+            sfxBtn.classList.toggle('muted', isSfxMuted);
+        }
+
+        bgmBtn.addEventListener('click', () => {
+            isBgmMuted = !isBgmMuted;
+            localStorage.setItem('ghs_bgm_muted', isBgmMuted ? '1' : '0');
+            updateAudioButtonsUI();
+            if (isBgmMuted) {
+                bgm.pause();
+            } else if (document.getElementById('play-screen').classList.contains('active')) {
+                if (!bgm.getAttribute('src')) playRandomBgm();
+                else bgm.play().catch(() => {});
+            }
+            playSfx('click');
+        });
+
+        sfxBtn.addEventListener('click', () => {
+            isSfxMuted = !isSfxMuted;
+            localStorage.setItem('ghs_sfx_muted', isSfxMuted ? '1' : '0');
+            updateAudioButtonsUI();
+            if (!isSfxMuted) playSfx('click');
+        });
+
+        // ================= ธีมและเสียงเอฟเฟค =================
+        function applyTheme(theme) {
+            const isLight = theme === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            themeBtn.textContent = isLight ? '🌙 ธีมมืด' : '☀️ ธีมสว่าง';
+            localStorage.setItem('ghs_theme', theme);
+        }
+        themeBtn.addEventListener('click', () => {
+            applyTheme(document.body.classList.contains('light-theme') ? 'dark' : 'light');
+            playSfx('click');
+        });
+
+        function playTone(freq, dur, type = 'sine', vol = 0.09, delay = 0) {
+            if (isSfxMuted) return;
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const t = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(vol, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + dur);
+        }
+
+        function playSfx(type) {
+            if (isSfxMuted) return;
+            if (type === 'click') playTone(520, 0.06, 'triangle', 0.08);
+            else if (type === 'drop') { playTone(440, 0.07, 'sine', 0.08, 0); playTone(660, 0.09, 'sine', 0.08, 0.06); }
+            else if (type === 'correct') { playTone(587, 0.1, 'sine', 0.12, 0); playTone(880, 0.18, 'sine', 0.12, 0.08); }
+            else if (type === 'partial') { playTone(440, 0.12, 'sine', 0.1, 0); playTone(550, 0.15, 'sine', 0.1, 0.1); }
+            else if (type === 'wrong') { playTone(220, 0.15, 'sawtooth', 0.08, 0); playTone(165, 0.22, 'sawtooth', 0.08, 0.1); }
+            else if (type === 'win') [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.2, 'triangle', 0.12, i * 0.09));
+            else if (type === 'lose') [349, 311, 277, 220].forEach((f, i) => playTone(f, 0.22, 'sawtooth', 0.08, i * 0.1));
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function buildBalancedDeck(count) {
+            const groups = {};
+            SCENARIOS.forEach(item => {
+                if (!groups[item.img]) groups[item.img] = [];
+                groups[item.img].push(item);
+            });
+
+            let picked = [];
+            let leftovers = [];
+
+            Object.keys(groups).forEach(key => {
+                const shuffledGroup = shuffle(groups[key]);
+                picked.push(shuffledGroup[0]);
+                leftovers.push(...shuffledGroup.slice(1));
+            });
+
+            picked = shuffle(picked);
+
+            if (count <= picked.length) {
+                return picked.slice(0, count);
+            } else {
+                const extra = shuffle(leftovers).slice(0, count - picked.length);
+                return shuffle([...picked, ...extra]);
+            }
+        }
+
+        function clearAllTimers() {
+            clearInterval(timerId);
+            clearTimeout(loadingTimeoutId);
+            clearInterval(loadingPctInterval);
+        }
+
+        function showScreen(id) {
+            clearAllTimers();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (id !== 'play-screen') {
+                bgm.pause();
+            }
+            if (id === 'home-screen') updateBestScores();
+        }
+
+        function getBestScore(lvl) {
+            return parseInt(localStorage.getItem(`ghs_emergency_best_${lvl}`) || '0', 10);
+        }
+
+        function getBestHolder(lvl) {
+            return localStorage.getItem(`ghs_emergency_best_name_${lvl}`) || '';
+        }
+
+        function getLeaderboard(lvl) {
+            try { return JSON.parse(localStorage.getItem(`ghs_emergency_lb_${lvl}`) || '[]'); }
+            catch { return []; }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function updateBestScores() {
+            ['easy', 'medium', 'hard'].forEach(lvl => {
+                const topEntry = getLeaderboard(lvl)[0];
+                const savedBest = getBestScore(lvl);
+                const bestVal = Math.max(savedBest, topEntry ? topEntry.score : 0);
+                const holder = getBestHolder(lvl);
+
+                const bestEl = document.getElementById(`best-${lvl}`);
+                const holderEl = document.getElementById(`holder-${lvl}`);
+                if (bestEl) bestEl.textContent = bestVal.toLocaleString();
+                if (holderEl) {
+                    if (topEntry && topEntry.name) {
+                        holderEl.textContent = `👑 ${topEntry.name}${topEntry.completed ? ' 🏁' : ''}`;
+                    } else {
+                        holderEl.textContent = (bestVal > 0 && holder) ? `👑 ${holder}` : '📊 ดู Top 5';
+                    }
+                }
+            });
+        }
+
+        function updateBestSummaryLine() {
+            const cfg = LEVELS[currentLevel];
+            const bestVal = getBestScore(currentLevel);
+            const holder = getBestHolder(currentLevel);
+            const holderText = holder ? ` (${holder})` : '';
+            bestSummaryLine.textContent = `🏆 สถิติสูงสุด (${cfg.label})${holderText}: ${bestVal.toLocaleString()} คะแนน`;
+        }
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            document.getElementById('lb-level-name').textContent = LEVELS[currentLevel].label;
+            const top5 = getLeaderboard(currentLevel);
+            if (top5.length === 0) {
+                listEl.innerHTML = `<li class="lb-item" style="justify-content:center; color:var(--text-muted);">ยังไม่มีสถิติในระดับนี้ ลองบันทึกเป็นคนแรก!</li>`;
+                return;
+            }
+            const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+            listEl.innerHTML = top5.map((item, i) => `
+                <li class="lb-item">
+                    <span><span class="lb-rank">${medals[i]}</span> ${escapeHtml(item.name)}${item.completed ? ' 🏁' : ''}</span>
+                    <span class="lb-score">${item.score.toLocaleString()} แต้ม</span>
+                </li>
+            `).join('');
+        }
+
+        function openTop5Modal(event, lvl, levelLabel) {
+            event.stopPropagation();
+            const modalEl = document.getElementById('top5-modal');
+            const titleEl = document.getElementById('top5-modal-title');
+            const listEl = document.getElementById('top5-modal-list');
+
+            titleEl.textContent = `🏆 Top 5 ระดับ ${levelLabel}`;
+            const top5 = getLeaderboard(lvl);
+
+            if (top5.length === 0) {
+                listEl.innerHTML = `<li style="justify-content:center; opacity:0.7;">ยังไม่มีสถิติในระดับนี้</li>`;
+            } else {
+                const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+                listEl.innerHTML = top5.map((item, i) => `
+                    <li>
+                        <span><b>${medals[i]}</b> ${escapeHtml(item.name)}${item.completed ? ' 🏁' : ''}</span>
+                        <span style="font-weight:800; color:var(--accent);">${item.score.toLocaleString()}</span>
+                    </li>
+                `).join('');
+            }
+            modalEl.classList.add('show');
+        }
+
+        function closeTop5Modal() {
+            document.getElementById('top5-modal').classList.remove('show');
+        }
+
+        function startGame() {
+            clearAllTimers();
+            const cfg = LEVELS[currentLevel];
+            deck = buildBalancedDeck(cfg.count);
+            idx = 0;
+            score = 0;
+            correctCount = 0;
+            combo = 0;
+            hearts = cfg.hearts;
+            isFlawless = true;
+            completedThisRound = false;
+            showScreen('play-screen');
+            if (!isBgmMuted) playRandomBgm();
+            runLoadingScreen();
+        }
+
+        function runLoadingScreen() {
+            clearAllTimers();
+            const cfg = LEVELS[currentLevel];
+
+            document.getElementById('hud-progress').textContent = `ระดับ ${cfg.label}`;
+            document.getElementById('hud-hearts').textContent = cfg.hearts === Infinity
+                ? '♾️'
+                : '❤️'.repeat(hearts + 1);
+            document.getElementById('hud-timer').textContent = '⏳ กำลังโหลด';
+            document.getElementById('hud-timer').style.color = 'var(--warning)';
+            document.getElementById('hud-score').textContent = '0';
+
+            timerBarWrap.style.display = 'none';
+            playBody.style.display = 'none';
+            document.getElementById('feedback-box').className = 'feedback-box';
+
+            loadingBox.classList.add('active');
+            loadingBarFill.classList.remove('animate');
+            void loadingBarFill.offsetWidth;
+            loadingBarFill.classList.add('animate');
+
+            let pct = 0;
+            loadingPctEl.textContent = '0%';
+            loadingPctInterval = setInterval(() => {
+                pct = Math.min(100, pct + 2);
+                loadingPctEl.textContent = `${pct}%`;
+                if (pct >= 100) clearInterval(loadingPctInterval);
+            }, 60);
+
+            loadingTimeoutId = setTimeout(() => {
+                clearInterval(loadingPctInterval);
+                loadingPctEl.textContent = '100%';
+                loadingBox.classList.remove('active');
+                timerBarWrap.style.display = 'block';
+                playBody.style.display = 'flex';
+                playSfx('drop');
+                loadScenario();
+            }, 3000);
+        }
+
+        function updateHUD() {
+            const cfg = LEVELS[currentLevel];
+            document.getElementById('hud-progress').textContent = `เหตุการณ์ ${idx + 1}/${deck.length}`;
+            document.getElementById('hud-hearts').textContent = cfg.hearts === Infinity
+                ? '♾️'
+                : (hearts >= 0 ? '❤️'.repeat(hearts + 1) : '💔');
+            document.getElementById('hud-score').textContent = score.toLocaleString();
+        }
+
+        function loadScenario() {
+            clearInterval(timerId);
+            updateHUD();
+            const q = deck[idx];
+            const cfg = LEVELS[currentLevel];
+
+            document.getElementById('incident-img').src = q.img;
+            document.getElementById('incident-tag').textContent = q.tag;
+            document.getElementById('incident-text').textContent = q.text;
+            document.getElementById('feedback-box').className = 'feedback-box';
+
+            incidentCard.classList.remove('zoom-in-anim');
+            void incidentCard.offsetWidth;
+            incidentCard.classList.add('zoom-in-anim');
+
+            const timerEl = document.getElementById('hud-timer');
+            const bar = document.getElementById('timer-bar');
+            bar.classList.remove('danger', 'reading');
+
+            if (cfg.readTime > 0) {
+                timerBarWrap.style.display = 'block';
+                choicesList.style.display = 'none';
+                choicesList.innerHTML = '';
+                readingBox.style.display = 'block';
+
+                readLeft = cfg.readTime;
+                timerEl.style.color = 'var(--reading)';
+                timerEl.textContent = cfg.hideTimer ? '📖 อ่านสถานการณ์' : `📖 ${readLeft} วิ`;
+                readingStatusEl.innerHTML = cfg.hideTimer
+                    ? '📖 อ่านสถานการณ์และวิเคราะห์... ตัวเลือกจะหล่นลงมาในไม่ช้า'
+                    : `📖 อ่านสถานการณ์และวิเคราะห์... ตัวเลือกจะหล่นลงมาใน <span id="reading-sec">${readLeft}</span> วิ`;
+                bar.classList.add('reading');
+                bar.style.width = '100%';
+
+                timerId = setInterval(() => {
+                    readLeft--;
+                    if (readLeft <= 0) {
+                        clearInterval(timerId);
+                        startAnswerPhase(true);
+                    } else {
+                        if (!cfg.hideTimer) {
+                            const secSpan = document.getElementById('reading-sec');
+                            if (secSpan) secSpan.textContent = readLeft;
+                            timerEl.textContent = `📖 ${readLeft} วิ`;
+                        }
+                        bar.style.width = `${(readLeft / cfg.readTime) * 100}%`;
+                    }
+                }, 1000);
+            } else {
+                readingBox.style.display = 'none';
+                startAnswerPhase(false);
+            }
+        }
+
+        function startAnswerPhase(withDropAnim) {
+            clearInterval(timerId);
+            readingBox.style.display = 'none';
+
+            const q = deck[idx];
+            const cfg = LEVELS[currentLevel];
+
+            // ซ่อนแถบบาร์ถอยหลังเฉพาะในโหมดง่าย (Trainee) เมื่อตัวเลือกหล่นลงมาแล้ว
+            timerBarWrap.style.display = cfg.hideTimer ? 'none' : 'block';
+
+            choicesList.innerHTML = '';
+            choicesList.style.display = 'flex';
+
+            if (withDropAnim) playSfx('drop');
+
+            let availableChoices = [...q.choices];
+            if (cfg.choicesCount === 3) {
+                const correctOne = availableChoices.find(c => c.score === 1.0);
+                const wrongOnes = availableChoices.filter(c => c.score === 0.0);
+                availableChoices = [correctOne, ...wrongOnes];
+            } else if (cfg.choicesCount === 4) {
+                const correctOne = availableChoices.find(c => c.score === 1.0);
+                const partialOne = availableChoices.find(c => c.score === 0.5);
+                const wrongOnes = availableChoices.filter(c => c.score === 0.0);
+                availableChoices = [correctOne, partialOne, ...shuffle(wrongOnes).slice(0, 2)];
+            }
+
+            shuffle(availableChoices).forEach((ch, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = withDropAnim ? 'choice-btn drop-anim' : 'choice-btn';
+                if (withDropAnim) btn.style.animationDelay = `${i * 0.08}s`;
+                btn.textContent = ch.text;
+                btn.dataset.score = String(ch.score);
+                btn.dataset.feedback = ch.feedback || '';
+                btn.dataset.partialTip = ch.partialTip || '';
+                btn.addEventListener('click', () => handleAnswer(btn, ch.score, q.explain));
+                choicesList.appendChild(btn);
+            });
+
+            const timerEl = document.getElementById('hud-timer');
+            const bar = document.getElementById('timer-bar');
+            bar.classList.remove('reading', 'danger');
+            timerEl.style.color = 'var(--warning)';
+
+            if (cfg.time === 0) {
+                timerEl.textContent = '⏱️ ไม่จำกัด';
+                bar.style.width = '100%';
+            } else {
+                timeLeft = cfg.time;
+                timerEl.textContent = cfg.hideTimer ? '⏱️ ไม่จำกัด' : `⏱️ ${timeLeft} วิ`;
+                bar.style.width = '100%';
+                timerId = setInterval(() => {
+                    timeLeft = Math.max(0, timeLeft - 1);
+                    if (!cfg.hideTimer) {
+                        timerEl.textContent = `⏱️ ${timeLeft} วิ`;
+                        const pct = (timeLeft / cfg.time) * 100;
+                        bar.style.width = `${pct}%`;
+                        if (pct <= 30) bar.classList.add('danger');
+                    }
+
+                    if (timeLeft <= 0) {
+                        clearInterval(timerId);
+                        if (cfg.timeoutIsFail) {
+                            handleAnswer(null, 0.0, q.explain, true);
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        function handleAnswer(clickedBtn, choiceScore, explain, isTimeout = false) {
+            clearInterval(timerId);
+            const cfg = LEVELS[currentLevel];
+            const allBtns = document.querySelectorAll('.choice-btn');
+
+            let chosenFeedback = isTimeout
+                ? '⏳ หมดเวลา! ทำรายการไม่ทันการณ์'
+                : (clickedBtn ? clickedBtn.dataset.feedback : '');
+            let chosenPartialTip = clickedBtn ? clickedBtn.dataset.partialTip : '';
+
+            allBtns.forEach(b => {
+                b.disabled = true;
+                b.classList.remove('drop-anim');
+                b.style.opacity = '1';
+                const s = parseFloat(b.dataset.score);
+                if (s === 1.0) b.classList.add('correct');
+                else if (s === 0.5) b.classList.add('partial');
+            });
+
+            const fb = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbDesc = document.getElementById('feedback-desc');
+            const fbTip = document.getElementById('feedback-explain-tip');
+
+            if (choiceScore === 1.0) {
+                correctCount++;
+                combo++;
+                const timeBonus = cfg.time > 0 ? timeLeft * cfg.timeMult : 0;
+                const comboBonus = (combo - 1) * cfg.comboStep;
+                const gained = cfg.baseScore + comboBonus + timeBonus;
+                score += gained;
+                playSfx('correct');
+                fbTitle.textContent = timeBonus > 0
+                    ? `✅ ตัดสินใจถูกต้องสมบูรณ์แบบ! (+${gained} คะแนน • โบนัสไว +${timeBonus})`
+                    : `✅ ตัดสินใจถูกต้องสมบูรณ์แบบ! (+${gained} คะแนน)`;
+                fbTitle.style.color = 'var(--success)';
+                fb.classList.remove('partial-fb', 'wrong-fb');
+            } else if (choiceScore === 0.5) {
+                correctCount += 0.5;
+                combo = 0;
+                isFlawless = false;
+                const partialBase = Math.round(cfg.baseScore / 2);
+                const partialTimeBonus = cfg.time > 0 ? timeLeft * Math.floor(cfg.timeMult / 2) : 0;
+                const gained = partialBase + partialTimeBonus;
+                score += gained;
+                playSfx('partial');
+                fbTitle.textContent = `⚠️ ถูกบางส่วน (ได้คะแนนครึ่งหนึ่ง +${gained} คะแนน)`;
+                fbTitle.style.color = 'var(--partial)';
+                fb.classList.add('partial-fb');
+                fb.classList.remove('wrong-fb');
+            } else {
+                combo = 0;
+                isFlawless = false;
+                if (cfg.hearts !== Infinity) hearts--;
+                if (clickedBtn) clickedBtn.classList.add('wrong');
+                playSfx('wrong');
+                fbTitle.textContent = isTimeout ? '⏳ หมดเวลา!' : '❌ วิธีรับมือยังไม่ถูกต้องหรือมีความเสี่ยง';
+                fbTitle.style.color = 'var(--danger)';
+                fb.classList.add('wrong-fb');
+                fb.classList.remove('partial-fb');
+            }
+
+            fbDesc.textContent = chosenFeedback;
+            if (choiceScore === 0.5 && chosenPartialTip) {
+                fbTip.style.display = 'block';
+                fbTip.innerHTML = `<strong>💡 ข้อแนะนำเพิ่มเติม:</strong> ${chosenPartialTip}`;
+            } else {
+                fbTip.style.display = 'block';
+                fbTip.innerHTML = `<strong>📌 หลักความปลอดภัย:</strong> ${explain}`;
+            }
+
+            updateHUD();
+            fb.classList.add('show');
+
+            const isOutOfHearts = cfg.hearts !== Infinity && hearts < 0;
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.textContent = (isOutOfHearts || idx === deck.length - 1) ? 'ดูสรุปผล ▶' : 'เหตุการณ์ถัดไป ▶';
+        }
+
+        function finishGame() {
+            bgm.pause();
+            const cfg = LEVELS[currentLevel];
+            const won = cfg.hearts === Infinity ? true : hearts >= 0;
+            completedThisRound = won;
+
+            let bonusText = '';
+            if (won && isFlawless && cfg.flawlessBonus > 0) {
+                score += cfg.flawlessBonus;
+                bonusText = ` (รวมโบนัสไร้ที่ติ +${cfg.flawlessBonus} แต้ม! 🌟)`;
+            }
+
+            const prevBest = getBestScore(currentLevel);
+            const isNewRecord = score > prevBest;
+            if (isNewRecord) {
+                localStorage.setItem(`ghs_emergency_best_${currentLevel}`, String(score));
+            }
+            updateBestScores();
+
+            showScreen('result-screen');
+            document.getElementById('final-score').textContent = score.toLocaleString();
+            const title = document.getElementById('result-title');
+            const rank = document.getElementById('rank-badge');
+            const msg = document.getElementById('result-msg');
+
+            if (!won) {
+                playSfx('lose');
+                title.textContent = '💥 ภารกิจล้มเหลว!';
+                rank.textContent = 'F';
+                rank.style.background = 'linear-gradient(135deg, #eb3b5a, #b33939)';
+                msg.textContent = `คะแนนรวมที่ทำได้: ${score.toLocaleString()} คะแนน — ลองทบทวนขั้นตอนความปลอดภัยแล้วเริ่มใหม่อีกครั้งนะ!`;
+            } else {
+                playSfx('win');
+                let grade = 'B';
+                if (cfg.hearts === Infinity) {
+                    const ratio = correctCount / deck.length;
+                    grade = ratio === 1 ? 'S' : (ratio >= 0.8 ? 'A' : (ratio >= 0.5 ? 'B' : 'C'));
+                } else {
+                    grade = isFlawless ? 'S' : 'A';
+                }
+
+                title.textContent = '🛡️ จบการฝึกปฏิบัติภารกิจ!';
+                rank.textContent = grade;
+                rank.style.background = grade === 'S'
+                    ? 'linear-gradient(135deg, #f9ca24, #f0932b)'
+                    : 'linear-gradient(135deg, #0fb9b1, #20bf6b)';
+                msg.textContent = `ปฏิบัติภารกิจเสร็จสิ้นด้วยคะแนน ${score.toLocaleString()} แต้ม${bonusText}`;
+            }
+
+            newRecordBadge.style.display = isNewRecord ? 'inline-block' : 'none';
+            recordSavedMsg.style.display = 'none';
+            recordNameInput.value = localStorage.getItem('ghs_last_player_name') || getBestHolder(currentLevel) || '';
+            newRecordForm.style.display = 'flex';
+            updateBestSummaryLine();
+            renderLeaderboard();
+        }
+
+        function handleSaveRecordName() {
+            const raw = recordNameInput.value.trim();
+            const playerName = raw || 'ผู้เล่นนิรนาม';
+            if (raw) localStorage.setItem('ghs_last_player_name', raw);
+
+            const list = getLeaderboard(currentLevel);
+            list.push({
+                name: playerName,
+                score: score,
+                completed: completedThisRound,
+                date: new Date().toLocaleDateString('th-TH')
+            });
+            list.sort((a, b) => b.score - a.score);
+            const top5 = list.slice(0, 5);
+            localStorage.setItem(`ghs_emergency_lb_${currentLevel}`, JSON.stringify(top5));
+
+            if (top5[0]) {
+                localStorage.setItem(`ghs_emergency_best_${currentLevel}`, String(top5[0].score));
+                localStorage.setItem(`ghs_emergency_best_name_${currentLevel}`, top5[0].name);
+                updateBestScores();
+            }
+
+            newRecordForm.style.display = 'none';
+            recordSavedMsg.textContent = `✅ บันทึกคะแนนของ "${playerName}" ลงตาราง Top 5 แล้ว!`;
+            recordSavedMsg.style.display = 'block';
+            playSfx('correct');
+            updateBestSummaryLine();
+            renderLeaderboard();
+        }
+
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLevel = btn.dataset.level;
+                playSfx('click');
+            });
+        });
+
+        document.getElementById('start-btn').addEventListener('click', () => { playSfx('click'); startGame(); });
+        document.getElementById('skip-read-btn').addEventListener('click', () => { playSfx('click'); startAnswerPhase(true); });
+        document.getElementById('hud-home-btn').addEventListener('click', () => {
+            clearAllTimers();
+            playSfx('click');
+            showScreen('home-screen');
+        });
+        document.getElementById('next-btn').addEventListener('click', () => {
+            playSfx('click');
+            const cfg = LEVELS[currentLevel];
+            const isOutOfHearts = cfg.hearts !== Infinity && hearts < 0;
+            if (isOutOfHearts || idx >= deck.length - 1) finishGame();
+            else { idx++; loadScenario(); }
+        });
+        saveRecordNameBtn.addEventListener('click', handleSaveRecordName);
+        recordNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSaveRecordName(); });
+        document.getElementById('replay-btn').addEventListener('click', () => { playSfx('click'); startGame(); });
+        document.getElementById('back-home-btn').addEventListener('click', () => { playSfx('click'); showScreen('home-screen'); });
+
+        applyTheme(localStorage.getItem('ghs_theme') || 'dark');
+        updateAudioButtonsUI();
+        updateBestScores();
+    </script>
+</body>
+</html>

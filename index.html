@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ศูนย์รวมเกมเสริมความรู้ — SHEQ Gaming Portal</title>
+    <style>
+        :root {
+            --bg-body: #1e272e;
+            --bg-card: #2f3640;
+            --bg-chip: rgba(255, 255, 255, 0.06);
+            --text-main: #ffffff;
+            --text-muted: #b2bec3;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --accent-teal: #0fb9b1;
+            --accent-orange: #f39c12;
+            --accent-red: #eb3b5a;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        body.light-theme {
+            --bg-body: #f5f6fa;
+            --bg-card: #ffffff;
+            --bg-chip: #f1f2f6;
+            --text-main: #2f3640;
+            --text-muted: #7f8c8d;
+            --border-subtle: rgba(0, 0, 0, 0.08);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 40px;
+        }
+
+        .logo-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff9f43, #ff6b6b, #ee5253);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .theme-toggle {
+            margin-top: 15px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-teal);
+            transform: translateY(-2px);
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 6px;
+            background: var(--accent-color);
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-color);
+        }
+
+        .game-icon-wrap {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            background: var(--icon-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 24px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .game-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .game-desc {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        .btn-play {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-color);
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 14px;
+            transition: filter 0.2s, transform 0.1s;
+        }
+
+        .btn-play:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-play:active {
+            transform: scale(0.98);
+        }
+
+        /* การปรับแต่งเฉพาะแต่ละเกม */
+        .card-match { --accent-color: #0fb9b1; --icon-bg: rgba(15, 185, 177, 0.15); }
+        .card-quiz { --accent-color: #f39c12; --icon-bg: rgba(243, 156, 18, 0.15); }
+        .card-emergency { --accent-color: #eb3b5a; --icon-bg: rgba(235, 59, 90, 0.15); }
+
+        .footer {
+            margin-top: 60px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* ปุ่มลับจางๆ มุมขวาล่าง */
+        .secret-admin-btn {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            background: transparent;
+            border: none;
+            font-size: 1.15rem;
+            opacity: 0.18;
+            cursor: pointer;
+            z-index: 1500;
+            transition: opacity 0.25s ease;
+            padding: 6px;
+        }
+        .secret-admin-btn:hover { opacity: 0.65; }
+
+        /* หน้าต่างรีเซ็ตคะแนน */
+        .reset-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2500;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .reset-modal-overlay.show { display: flex; }
+
+        .reset-modal-card {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 22px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            text-align: center;
+        }
+        .reset-modal-title { margin: 0 0 6px 0; font-size: 1.2rem; font-weight: 800; color: #ff6b6b; }
+        .reset-modal-sub { margin: 0 0 16px 0; font-size: 0.85rem; color: var(--text-muted); }
+
+        .reset-btn-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+        .reset-item-btn {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: inherit;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-chip);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .reset-item-btn:hover { border-color: #f39c12; background: rgba(243, 156, 18, 0.15); }
+        .reset-item-btn.danger-all {
+            background: linear-gradient(135deg, #ee5253, #eb3b5a);
+            color: #ffffff;
+            border: none;
+            margin-top: 4px;
+        }
+        .reset-item-btn.danger-all:hover { filter: brightness(1.08); }
+
+        .reset-status-msg { min-height: 20px; font-size: 0.88rem; font-weight: 700; color: #20bf6b; margin-bottom: 12px; }
+        .reset-close-btn {
+            padding: 8px 24px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            font-family: inherit;
+            background: #576574;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1 class="logo-title">SHEQ Gaming Portal</h1>
+        <p class="subtitle">ศูนย์รวมเกมเพื่อเสริมสร้างทักษะความเข้าใจเกี่ยวกับความหมายของสัญลักษณ์ต่างๆ</p>
+        <button id="theme-btn" class="theme-toggle" type="button">🌓 สลับโหมดสี (Light/Dark)</button>
+    </header>
+
+    <main class="portal-grid">
+        <!-- เกมที่ 1: จับคู่ภาพสัญลักษณ์ -->
+        <article class="game-card card-match">
+            <div>
+                <div class="game-icon-wrap">🧩</div>
+                <h2 class="game-title">จับคู่สัญลักษณ์</h2>
+                <p class="game-desc">การ์ดจับคู่สัญลักษณ์ทางสารเคมีและความอันตราย ทดสอบความไว การจดจำป้ายเตือนความปลอดภัยตามหลักสากล</p>
+            </div>
+            <a href="matching.html" class="btn-play">เริ่มเล่นเกม ➔</a>
+        </article>
+
+        <!-- เกมที่ 2: ถาม-ตอบ ความปลอดภัย -->
+        <article class="game-card card-quiz">
+            <div>
+                <div class="game-icon-wrap">❓</div>
+                <h2 class="game-title">ควิซความรู้</h2>
+                <p class="game-desc">ทดสอบความแม่นยำในการอ่านความหมายสัญลักษณ์คำเตือนทางด้านสารเคมีและความอันตราย</p>
+            </div>
+            <a href="quiz.html" class="btn-play">เริ่มทำแบบทดสอบ ➔</a>
+        </article>
+
+        <!-- เกมที่ 3: จำลองเหตุฉุกเฉิน -->
+        <article class="game-card card-emergency">
+            <div>
+                <div class="game-icon-wrap">🚨</div>
+                <h2 class="game-title">จำลองเหตุฉุกเฉิน</h2>
+                <p class="game-desc">ฝึกการตัดสินใจและเผชิญสถานการณ์วิกฤต วิเคราะห์เหตุการณ์สารเคมีรั่วไหลและเลือกวิธีตอบโต้ที่ปลอดภัยที่สุด</p>
+            </div>
+            <a href="emergency.html" class="btn-play">เริ่มปฏิบัติภารกิจ ➔</a>
+        </article>
+    </main>
+
+    <footer class="footer">
+        &copy; 12 Dec 2026 - SHEQ Day — เพื่อการเรียนรู้ที่มีประสิทธิภาพ Ver 1.1
+    </footer>
+
+    <!-- ปุ่มลับมุมขวาล่าง (แตะ 3 ครั้งเพื่อเปิด) -->
+    <button type="button" id="secret-admin-btn" class="secret-admin-btn" title="Admin">⚙️</button>
+
+    <!-- หน้าต่างจัดการรีเซ็ตคะแนน -->
+    <div id="reset-modal" class="reset-modal-overlay" onclick="if(event.target===this) closeResetModal()">
+        <div class="reset-modal-card">
+            <h3 class="reset-modal-title">⚙️ รีเซ็ตคะแนน (Admin)</h3>
+            <p class="reset-modal-sub">เลือกเกมที่ต้องการล้างสถิติสูงสุดและตาราง Top 5 บนเครื่องนี้</p>
+
+            <div class="reset-btn-list">
+                <button type="button" class="reset-item-btn" onclick="resetGameScores('matching')">🧩 รีเซ็ต เกมจับคู่สัญลักษณ์ (Matching)</button>
+                <button type="button" class="reset-item-btn" onclick="resetGameScores('quiz')">❓ รีเซ็ต เกมควิซความรู้ (Quiz)</button>
+                <button type="button" class="reset-item-btn" onclick="resetGameScores('emergency')">🚨 รีเซ็ต เกมจำลองเหตุฉุกเฉิน (Emergency)</button>
+                <button type="button" class="reset-item-btn danger-all" onclick="resetGameScores('all')">🗑️ รีเซ็ตคะแนนทั้งหมดทุกเกม</button>
+            </div>
+
+            <div id="reset-status-msg" class="reset-status-msg"></div>
+            <button type="button" class="reset-close-btn" onclick="closeResetModal()">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <script>
+        const themeBtn = document.getElementById('theme-btn');
+        const currentTheme = localStorage.getItem('ghs_theme') || 'dark';
+
+        if (currentTheme === 'light') {
+            document.body.classList.add('light-theme');
+        }
+
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            localStorage.setItem('ghs_theme', isLight ? 'light' : 'dark');
+        });
+
+        // ================= ระบบรีเซ็ตคะแนนลับ (LocalStorage) =================
+        const SCORE_KEYS = {
+            matching: [
+                'ghs_highscore_easy', 'ghs_highscore_medium', 'ghs_highscore_hard',
+                'ghs_highscore_name_easy', 'ghs_highscore_name_medium', 'ghs_highscore_name_hard',
+                'ghs_matching_lb_easy', 'ghs_matching_lb_medium', 'ghs_matching_lb_hard'
+            ],
+            emergency: [
+                'ghs_emergency_best_easy', 'ghs_emergency_best_medium', 'ghs_emergency_best_hard',
+                'ghs_emergency_best_name_easy', 'ghs_emergency_best_name_medium', 'ghs_emergency_best_name_hard',
+                'ghs_emergency_lb_easy', 'ghs_emergency_lb_medium', 'ghs_emergency_lb_hard'
+            ],
+            quiz: [
+                'ghs_quiz_best_easy', 'ghs_quiz_best_medium', 'ghs_quiz_best_hard',
+                'ghs_quiz_lb_easy', 'ghs_quiz_lb_medium', 'ghs_quiz_lb_hard'
+            ]
+        };
+
+        function openResetModal() {
+            document.getElementById('reset-status-msg').textContent = '';
+            document.getElementById('reset-modal').classList.add('show');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.remove('show');
+        }
+
+        function resetGameScores(target) {
+            const labels = {
+                matching: 'เกมจับคู่สัญลักษณ์ (Matching)',
+                quiz: 'เกมควิซความรู้ (Quiz)',
+                emergency: 'เกมจำลองเหตุฉุกเฉิน (Emergency)',
+                all: 'ทั้งหมดทุกเกม'
+            };
+
+            if (!confirm(`ยืนยันการลบคะแนนและตาราง Top 5 ของ "${labels[target]}" ใช่หรือไม่?`)) return;
+
+            if (target === 'all') {
+                Object.values(SCORE_KEYS).flat().forEach(k => localStorage.removeItem(k));
+                localStorage.removeItem('ghs_last_player_name');
+            } else if (SCORE_KEYS[target]) {
+                SCORE_KEYS[target].forEach(k => localStorage.removeItem(k));
+            }
+
+            document.getElementById('reset-status-msg').textContent = `✅ ล้างคะแนน ${labels[target]} เรียบร้อยแล้ว!`;
+        }
+
+        // เปิดด้วยคีย์ลัด Alt + Shift + R
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'r') {
+                e.preventDefault();
+                openResetModal();
+            }
+        });
+
+        // เปิดด้วยการแตะปุ่มฟันเฟืองมุมขวาล่าง 3 ครั้งติดกัน
+        let adminTapCount = 0;
+        let adminTapTimer;
+        document.getElementById('secret-admin-btn').addEventListener('click', () => {
+            adminTapCount++;
+            clearTimeout(adminTapTimer);
+            if (adminTapCount >= 3) {
+                adminTapCount = 0;
+                openResetModal();
+            } else {
+                adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 1200);
+            }
+        });
+    </script>
+</body>
+</html>

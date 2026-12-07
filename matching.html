@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมการ์ดจับคู่ สัญลักษณ์ฉลากคำเตือนสารเคมี</title>
+    <style>
+        :root {
+            --bg-body: #1e272e;
+            --bg-panel: #252f38;
+            --bg-status: #2f3640;
+            --bg-chip: rgba(255, 255, 255, 0.05);
+            --bg-chip-hover: rgba(255, 255, 255, 0.12);
+            --text-main: #ffffff;
+            --text-sub: #dfe6e9;
+            --text-muted: #b2bec3;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --shadow-panel: 0 6px 18px rgba(0, 0, 0, 0.3);
+            --timer-color: #fbc531;
+            --mistake-color: #ff6b6b;
+            --score-color: #00d2d3;
+            --best-color: #a29bfe;
+            --accent: #0fb9b1;
+            --accent-hover: #0c948e;
+            --card-front-bg: #485460;
+            --modal-bg: #ffffff;
+            --modal-text: #2f3640;
+            --modal-title: #273c75;
+            --modal-box-bg: #f5f6fa;
+            --modal-divider: #dcdde1;
+            --home-btn-bg: rgba(255, 255, 255, 0.08);
+            --home-btn-border: rgba(255, 255, 255, 0.22);
+            --home-btn-text: #dfe6e9;
+            --home-btn-hover: rgba(255, 255, 255, 0.18);
+            --title-grad-1: #55efc4;
+            --title-grad-2: #00d2d3;
+            --title-grad-3: #74b9ff;
+        }
+
+        body.light-theme {
+            --bg-body: #eef2f6;
+            --bg-panel: #ffffff;
+            --bg-status: #ffffff;
+            --bg-chip: #f1f5f9;
+            --bg-chip-hover: #e2e8f0;
+            --text-main: #1e293b;
+            --text-sub: #334155;
+            --text-muted: #64748b;
+            --border-subtle: rgba(15, 23, 42, 0.12);
+            --shadow-panel: 0 6px 18px rgba(15, 23, 42, 0.08);
+            --timer-color: #d97706;
+            --mistake-color: #dc2626;
+            --score-color: #0891b2;
+            --best-color: #7c3aed;
+            --accent: #0d9488;
+            --accent-hover: #0f766e;
+            --card-front-bg: #cbd5e1;
+            --modal-bg: #ffffff;
+            --modal-text: #1e293b;
+            --modal-title: #0f172a;
+            --modal-box-bg: #f8fafc;
+            --modal-divider: #e2e8f0;
+            --home-btn-bg: #f1f5f9;
+            --home-btn-border: #cbd5e1;
+            --home-btn-text: #334155;
+            --home-btn-hover: #e2e8f0;
+            --title-grad-1: #0d9488;
+            --title-grad-2: #0284c7;
+            --title-grad-3: #2563eb;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            text-align: center;
+            padding: clamp(6px, 1.2vh, 12px) clamp(8px, 2vw, 18px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .top-utility-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto clamp(4px, 1vh, 8px) auto;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .top-right-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            font-size: clamp(0.75rem, 1.55vh, 0.88rem);
+            font-weight: 600;
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: var(--shadow-panel);
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .icon-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+        .icon-btn.muted { opacity: 0.58; }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 960px;
+            flex: 1;
+            min-height: 0;
+            margin: 0 auto;
+        }
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeInScreen 0.25s ease-out;
+        }
+        #play-screen.active { justify-content: flex-start; }
+        @keyframes fadeInScreen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .brand-logo { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+        .brand-logo.compact { gap: 8px; margin-bottom: 0; }
+        .brand-icon { width: clamp(32px, 4.8vh, 44px); height: clamp(32px, 4.8vh, 44px); filter: drop-shadow(0 4px 10px rgba(235, 77, 75, 0.35)); flex-shrink: 0; }
+        .brand-logo.compact .brand-icon { width: clamp(26px, 3.8vh, 32px); height: clamp(26px, 3.8vh, 32px); }
+        .brand-text-wrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+        .brand-title {
+            margin: 0;
+            font-size: clamp(1.25rem, 3.4vh, 2rem);
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            background: linear-gradient(120deg, var(--title-grad-1), var(--title-grad-2), var(--title-grad-3));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(0, 210, 211, 0.18));
+        }
+
+        .brand-logo.compact .brand-title { font-size: clamp(1.05rem, 2.6vh, 1.45rem); }
+
+        .brand-ghs-tag {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 2px 9px; border-radius: 8px;
+            font-size: clamp(0.8rem, 1.8vh, 1.08rem); font-weight: 900; letter-spacing: 1.5px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #ee5253, #ff6b6b);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(238, 82, 83, 0.4);
+            transform: rotate(-3deg);
+        }
+
+        .brand-logo.compact .brand-ghs-tag { padding: 2px 7px; font-size: 0.82rem; border-width: 1.5px; }
+
+        .home-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: clamp(10px, 2vh, 22px) clamp(12px, 2.6vw, 24px);
+            box-shadow: var(--shadow-panel);
+            width: 100%;
+            max-width: 800px;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: clamp(6px, 1vh, 12px);
+            overflow: hidden;
+        }
+
+        .home-subtitle { margin: 0; font-size: clamp(0.8rem, 1.7vh, 0.96rem); color: var(--text-muted); }
+        .section-label { font-size: clamp(0.78rem, 1.6vh, 0.9rem); font-weight: 700; color: var(--text-sub); margin-bottom: clamp(4px, 0.8vh, 8px); }
+        .section-label span { color: var(--score-color); }
+        .helper-rule-note {
+            font-size: clamp(0.7rem, 1.38vh, 0.78rem);
+            color: var(--timer-color);
+            margin-bottom: clamp(4px, 0.7vh, 7px);
+            font-weight: 600;
+        }
+
+        .home-mid {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 1.3vh, 14px);
+            min-height: 0;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .difficulty-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        @media (max-width: 640px) { .difficulty-selector { grid-template-columns: 1fr; gap: 5px; } }
+
+        .diff-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: clamp(6px, 1.2vh, 12px) 8px;
+            background-color: var(--bg-chip); color: var(--text-muted);
+            border: 2px solid var(--border-subtle); border-radius: 12px;
+            cursor: pointer; transition: all 0.22s ease; font-family: inherit;
+        }
+
+        .diff-btn:hover { background-color: var(--bg-chip-hover); color: var(--text-main); transform: translateY(-2px); }
+        .diff-btn.active {
+            background: linear-gradient(135deg, rgba(15, 185, 177, 0.2), rgba(0, 210, 211, 0.1));
+            border-color: var(--accent); color: var(--text-main);
+            box-shadow: 0 6px 16px rgba(15, 185, 177, 0.22);
+        }
+
+        .diff-name { font-size: clamp(0.88rem, 1.9vh, 1.04rem); font-weight: 800; }
+        .diff-meta { font-size: clamp(0.7rem, 1.35vh, 0.78rem); line-height: 1.28; opacity: 0.9; }
+        .diff-best-pill { margin-top: 2px; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(162, 155, 254, 0.16); color: var(--best-color); }
+        .diff-best-holder { font-size: 0.72rem; font-weight: 600; color: var(--timer-color); min-height: 15px; }
+
+        .top5-trigger {
+            cursor: pointer;
+            text-decoration: underline dotted;
+            text-underline-offset: 3px;
+            transition: opacity 0.2s;
+        }
+        .top5-trigger:hover { opacity: 0.8; }
+
+        /* ตารางคำอธิบายตัวช่วยที่เลือก */
+        .helper-desc-wrap {
+            margin-top: clamp(6px, 1vh, 10px);
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            overflow-y: auto;
+            max-height: clamp(74px, 14vh, 132px);
+            text-align: left;
+        }
+        .helper-desc-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(0.72rem, 1.45vh, 0.82rem);
+            line-height: 1.35;
+        }
+        .helper-desc-table th {
+            background: var(--bg-chip);
+            color: var(--text-muted);
+            font-weight: 700;
+            padding: 4px 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+        }
+        .helper-desc-table td {
+            padding: 5px 10px;
+            border-bottom: 1px dashed var(--border-subtle);
+            color: var(--text-sub);
+            vertical-align: middle;
+        }
+        .helper-desc-table tr:last-child td { border-bottom: none; }
+        .helper-desc-name {
+            white-space: nowrap;
+            font-weight: 700;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .helper-desc-name .x2-icon-svg { width: 20px; height: 15px; }
+        .helper-desc-empty {
+            padding: 8px 12px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: clamp(0.74rem, 1.5vh, 0.82rem);
+        }
+
+        .start-big-btn {
+            padding: clamp(8px, 1.4vh, 12px) clamp(26px, 4vw, 40px);
+            font-size: clamp(0.92rem, 2.1vh, 1.15rem); font-weight: 800;
+            background: linear-gradient(135deg, #0fb9b1, #00a8a8);
+            color: #ffffff; border: none; border-radius: 12px; cursor: pointer;
+            box-shadow: 0 6px 18px rgba(15, 185, 177, 0.35); transition: 0.2s;
+            font-family: inherit; align-self: center; flex-shrink: 0;
+        }
+        .start-big-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15, 185, 177, 0.45); }
+
+        .play-header-title {
+            display: flex; justify-content: center; align-items: center;
+            gap: 10px; margin-bottom: clamp(4px, 0.8vh, 8px); flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        .level-pill { padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: rgba(15, 185, 177, 0.18); color: var(--accent); border: 1px solid var(--accent); }
+
+        .play-hud-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 8px;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto clamp(6px, 1.2vh, 12px) auto;
+            flex-shrink: 0;
+        }
+
+        .status-wrapper {
+            width: fit-content;
+            max-width: 100%;
+            background: var(--bg-status);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            box-shadow: var(--shadow-panel);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .status {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(8px, 1.6vw, 15px);
+            padding: clamp(5px, 1vh, 8px) 14px;
+        }
+
+        .status p { margin: 0; display: flex; align-items: center; gap: 5px; position: relative; }
+        .stat-icon { font-size: clamp(1.1rem, 2.4vh, 1.4rem); line-height: 1; display: inline-flex; align-items: center; }
+        .stat-val { font-size: clamp(0.92rem, 2vh, 1.15rem); }
+
+        .time-bar-container { width: 100%; height: 4px; background: var(--border-subtle); }
+        .time-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #0fb9b1, #00d2d3); transition: width 0.4s linear, background-color 0.3s; }
+        .time-bar-fill.memo { background: linear-gradient(90deg, #ff9f43, #feca57); }
+        .time-bar-fill.danger { background: linear-gradient(90deg, #ee5253, #ff6b6b); }
+        .time-bar-fill.frozen { background: linear-gradient(90deg, #74b9ff, #0984e3); }
+
+        .timer-text { color: var(--timer-color); font-weight: bold; }
+        .mistake-text { color: var(--mistake-color); font-weight: bold; }
+        .score-text { color: var(--score-color); font-weight: bold; }
+        .best-text { color: var(--best-color); font-weight: bold; }
+
+        .combo-badge {
+            display: none; background: linear-gradient(135deg, #ff9f43, #ee5253); color: #fff;
+            font-size: 0.74rem; font-weight: bold; padding: 2px 7px; border-radius: 999px;
+            animation: popScale 0.25s ease-out;
+        }
+        .combo-badge.penalty { background: linear-gradient(135deg, #eb4d4b, #b33939); }
+        .combo-badge.show { display: inline-block; }
+
+        .btn-group { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+
+        .action-btn {
+            padding: 6px 11px; font-size: clamp(0.82rem, 1.8vh, 0.96rem);
+            background-color: var(--accent); color: white; border: none; border-radius: 8px;
+            cursor: pointer; font-weight: bold; transition: 0.2s; font-family: inherit;
+        }
+        .action-btn:hover { background-color: var(--accent-hover); }
+        .action-btn:disabled { background-color: #64748b; cursor: not-allowed; }
+        .action-btn.secondary { background-color: #ff9f43; color: #fff; }
+        .action-btn.secondary:hover { background-color: #e58e35; }
+        .action-btn.danger-outline { background-color: rgba(235, 77, 75, 0.14); color: #e84118; border: 1px solid rgba(235, 77, 75, 0.4); }
+        .action-btn.danger-outline:hover { background-color: rgba(235, 77, 75, 0.24); }
+        .action-btn.home-outline { background-color: var(--home-btn-bg); color: var(--home-btn-text); border: 1px solid var(--home-btn-border); }
+        .action-btn.home-outline:hover { background-color: var(--home-btn-hover); }
+
+        .helper-panel {
+            width: fit-content; max-width: 100%;
+            background: var(--bg-panel); border: 1px solid var(--border-subtle);
+            border-radius: 12px; padding: 5px 10px; box-shadow: var(--shadow-panel);
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .home-helper-wrap {
+            background: var(--bg-chip);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: clamp(7px, 1.2vh, 11px);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .helper-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+        .helper-chip {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: clamp(4px, 0.9vh, 7px) 10px; border-radius: 9px;
+            border: 1.5px solid var(--border-subtle); background: var(--bg-panel);
+            color: var(--text-sub); font-size: clamp(0.74rem, 1.5vh, 0.84rem); font-weight: 600;
+            cursor: pointer; transition: all 0.2s ease; font-family: inherit;
+        }
+        .helper-chip:hover:not(:disabled) { background: var(--bg-chip-hover); color: var(--text-main); transform: translateY(-1px); }
+        .helper-chip.selected {
+            background: linear-gradient(135deg, rgba(15, 185, 177, 0.22), rgba(0, 210, 211, 0.12));
+            border-color: var(--accent); color: var(--text-main);
+            box-shadow: 0 3px 10px rgba(15, 185, 177, 0.22);
+        }
+        .helper-chip.active-effect {
+            background: linear-gradient(135deg, rgba(116, 185, 255, 0.28), rgba(9, 132, 227, 0.2));
+            border-color: #3b82f6; color: var(--text-main);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+        }
+        .helper-chip.upgraded-ready {
+            border-color: #f59e0b;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(251, 191, 36, 0.12));
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+            animation: upgradeGlow 1.1s ease-in-out infinite;
+        }
+        @keyframes upgradeGlow {
+            0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.45); }
+            50% { box-shadow: 0 0 16px rgba(245, 158, 11, 0.85); }
+        }
+        .helper-chip.used, .helper-chip:disabled { opacity: 0.42; cursor: not-allowed; transform: none; animation: none; }
+
+        .helper-chip.icon-only {
+            padding: 5px 9px;
+            font-size: clamp(1.15rem, 2.4vh, 1.35rem);
+            line-height: 1;
+            position: relative;
+            min-width: 40px;
+            min-height: 38px;
+            justify-content: center;
+        }
+        .helper-chip.icon-only .x2-icon-svg { width: 26px; height: 20px; }
+
+        .helper-charge-badge {
+            position: absolute; top: -5px; right: -5px;
+            background: #f59e0b; color: #ffffff;
+            font-size: 0.68rem; font-weight: 800;
+            width: 17px; height: 17px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+        }
+        .helper-charge-badge.ready-base {
+            background: #64748b;
+        }
+        .helper-charge-badge.ready-up {
+            background: #ef4444;
+        }
+
+        .x2-icon-svg { width: 22px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+
+        /* กระดานไพ่ปรับสเกลพอดีความสูงหน้าจอ ไม่เลื่อนขึ้นลง */
+        .board-wrap {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .game-board {
+            display: grid;
+            gap: clamp(6px, 1.2vh, 12px);
+            justify-content: center;
+            align-content: center;
+            width: 100%;
+            height: 100%;
+            max-height: 100%;
+        }
+
+        .game-board[data-level="easy"] {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
+            max-width: min(600px, 78vh);
+        }
+        .game-board[data-level="medium"] {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
+            max-width: min(840px, 118vh);
+        }
+        .game-board[data-level="hard"] {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-rows: repeat(4, minmax(0, 1fr));
+            max-width: min(860px, 88vh);
+        }
+
+        @media (max-width: 600px) {
+            .game-board[data-level="easy"] {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-rows: repeat(4, minmax(0, 1fr));
+                max-width: min(380px, 54vh);
+            }
+            .game-board[data-level="medium"] {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-rows: repeat(6, minmax(0, 1fr));
+                max-width: min(360px, 38vh);
+            }
+            .game-board[data-level="hard"] {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-rows: repeat(6, minmax(0, 1fr));
+                max-width: min(440px, 50vh);
+            }
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            background-color: transparent;
+            perspective: 1000px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-inner {
+            position: relative;
+            height: 100%;
+            max-width: 100%;
+            aspect-ratio: 3 / 4;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card.flip .card-inner { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: clamp(5px, 1.2vh, 10px); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22); overflow: hidden;
+        }
+        .card-front {
+            background-color: var(--card-front-bg);
+            background-image: url('images/backcard.png');
+            background-size: cover;
+            background-position: center;
+            border: 3px solid transparent;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-back { background-color: #ffffff; transform: rotateY(180deg); border: 3px solid transparent; transition: border-color 0.3s, box-shadow 0.3s; }
+        .card-back img { width: 78%; height: 78%; object-fit: contain; }
+
+        /* กรอบสีของตัวช่วยเรดาร์สี 2 วิ */
+        .card.radar-c0 .card-front {
+            border: 4px solid #ff4757;
+            box-shadow: 0 0 18px rgba(255, 71, 87, 0.9), inset 0 0 12px rgba(255, 71, 87, 0.45);
+            animation: radarPulse 0.65s ease-in-out infinite;
+        }
+        .card.radar-c1 .card-front {
+            border: 4px solid #1e90ff;
+            box-shadow: 0 0 18px rgba(30, 144, 255, 0.9), inset 0 0 12px rgba(30, 144, 255, 0.45);
+            animation: radarPulse 0.65s ease-in-out infinite;
+        }
+        .card.radar-c2 .card-front {
+            border: 4px solid #ffa502;
+            box-shadow: 0 0 18px rgba(255, 165, 2, 0.9), inset 0 0 12px rgba(255, 165, 2, 0.45);
+            animation: radarPulse 0.65s ease-in-out infinite;
+        }
+        @keyframes radarPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .card.matched .card-back { border-color: #20bf6b; box-shadow: 0 0 12px rgba(32, 191, 107, 0.55); animation: matchPulse 0.4s ease-out; }
+        .card.matched .card-back::after {
+            content: '✓'; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%;
+            background: #20bf6b; color: #fff; font-size: 11px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .card.wrong .card-inner { animation: cardShake 0.4s ease-in-out; }
+        .card.wrong .card-back { border-color: #eb4d4b; box-shadow: 0 0 12px rgba(235, 77, 75, 0.55); }
+
+        .symbol-toast {
+            position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: rgba(15, 23, 42, 0.92); color: #ffffff; border: 2px solid #20bf6b;
+            padding: 8px 18px; border-radius: 999px; font-size: clamp(0.88rem, 2.2vh, 1.05rem); font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); pointer-events: none; opacity: 0; z-index: 1150;
+            transition: opacity 0.22s ease, transform 0.22s ease; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+        }
+        .symbol-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .score-float {
+            position: fixed; pointer-events: none; font-weight: 800; font-size: 1.15rem; z-index: 1100;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.45); animation: floatUp 0.9s ease-out forwards;
+        }
+        .score-float.plus { color: #20bf6b; }
+        .score-float.minus { color: #ff6b6b; }
+
+        @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); } 25% { opacity: 1; transform: translate(-50%, -14px) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); } }
+        @keyframes popScale { 0% { transform: scale(0.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        @keyframes matchPulse { 0% { transform: rotateY(180deg) scale(1); } 50% { transform: rotateY(180deg) scale(1.06); } 100% { transform: rotateY(180deg) scale(1); } }
+        @keyframes cardShake { 0%, 100% { transform: rotateY(180deg) translateX(0); } 20% { transform: rotateY(180deg) translateX(-6px); } 40% { transform: rotateY(180deg) translateX(6px); } 60% { transform: rotateY(180deg) translateX(-4px); } 80% { transform: rotateY(180deg) translateX(4px); } }
+
+        .freeze-overlay { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; pointer-events: none; z-index: 950; }
+        .freeze-number {
+            font-size: clamp(6rem, 24vw, 13rem); font-weight: 900; color: rgba(59, 130, 246, 0.92);
+            text-shadow: 0 0 35px rgba(14, 165, 233, 0.85), 0 8px 25px rgba(0, 0, 0, 0.4);
+            animation: freezeZoom 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; user-select: none;
+        }
+        @keyframes freezeZoom { 0% { opacity: 0; transform: scale(0.35); } 30% { opacity: 1; transform: scale(1.15); } 75% { opacity: 0.9; transform: scale(1.0); } 100% { opacity: 0; transform: scale(1.65); } }
+
+        .confetti-piece { position: fixed; width: 9px; height: 14px; top: -20px; z-index: 1200; pointer-events: none; animation: confettiFall 2.4s linear forwards; }
+        @keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.45); z-index: 1000; justify-content: center; align-items: center; padding: 12px; }
+        .modal-content { background: var(--modal-bg); color: var(--modal-text); padding: clamp(14px, 2.5vh, 22px); border-radius: 16px; text-align: center; width: 92%; max-width: 430px; max-height: 94dvh; overflow-y: auto; box-shadow: 0 12px 30px rgba(0,0,0,0.35); animation: popIn 0.3s ease-out; }
+        .modal-content h2 { margin: 0 0 6px 0; font-size: clamp(1.15rem, 3vh, 1.45rem); color: var(--modal-title); }
+        .modal-content p { font-size: clamp(0.88rem, 2vh, 1rem); line-height: 1.45; margin: 0 0 8px 0; }
+        .modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+        .modal-btn-home { background-color: #576574; }
+        .modal-btn-home:hover { background-color: #3d4852; }
+        .modal-btn-close { background-color: #e2e8f0; color: #1e293b; }
+        .modal-btn-close:hover { background-color: #cbd5e1; }
+
+        .score-breakdown { background: var(--modal-box-bg); border-radius: 10px; padding: 10px 14px; margin: 8px 0; text-align: left; font-size: 0.88rem; }
+        .score-row { display: flex; justify-content: space-between; padding: 3px 0; }
+        .score-row.total { border-top: 2px solid var(--modal-divider); margin-top: 4px; padding-top: 6px; font-weight: bold; font-size: 1.05rem; color: var(--accent); }
+        .new-record-badge { display: inline-block; background: linear-gradient(135deg, #f9ca24, #f0932b); color: #fff; font-weight: bold; font-size: 0.85rem; padding: 3px 12px; border-radius: 999px; margin-bottom: 6px; }
+        .new-record-form { display: none; gap: 8px; justify-content: center; align-items: center; margin: 8px 0 4px 0; }
+        .new-record-form input { flex: 1; min-width: 0; padding: 7px 10px; font-size: 0.92rem; font-family: inherit; border: 2px solid #cbd5e1; border-radius: 8px; outline: none; color: #1e293b; background: #f8fafc; }
+        .new-record-form input:focus { border-color: #0fb9b1; background: #ffffff; }
+        .record-saved-msg { display: none; font-size: 0.86rem; font-weight: 700; color: #16a34a; margin: 4px 0; }
+
+        .leaderboard-box {
+            background: var(--modal-box-bg);
+            border: 1px solid var(--modal-divider);
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-top: 8px;
+            text-align: left;
+        }
+        .leaderboard-title {
+            font-weight: 800;
+            font-size: 0.86rem;
+            color: var(--modal-title);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .lb-list { list-style: none; padding: 0; margin: 0; }
+        .lb-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 2px;
+            border-bottom: 1px dashed var(--modal-divider);
+            font-size: 0.84rem;
+        }
+        .lb-item:last-child { border-bottom: none; }
+        .lb-rank { font-weight: 800; display: inline-block; width: 24px; }
+        .lb-score { font-weight: 800; color: var(--accent); }
+
+        /* หน้าต่าง Pop-up ดู Top 5 จากหน้าแรก */
+        .top5-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .top5-modal-overlay.show { display: flex; animation: fadeInScreen 0.2s ease-out; }
+        .top5-modal-card {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        .top5-modal-title { margin: 0 0 12px 0; font-size: 1.15rem; font-weight: 800; color: #fbc531; }
+        .top5-modal-list { list-style: none; padding: 0; margin: 0 0 16px 0; text-align: left; }
+        .top5-modal-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 6px;
+            border-bottom: 1px dashed var(--border-subtle);
+            font-size: 0.95rem;
+        }
+        .top5-modal-list li:last-child { border-bottom: none; }
+
+        @keyframes popIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="top-utility-bar">
+        <a href="index.html" class="icon-btn" title="กลับหน้าเลือกเกม">🎮 หน้าเลือกเกม</a>
+        <div class="top-right-btns">
+            <button id="theme-btn" class="icon-btn" type="button" title="สลับธีมมืด/สว่าง">☀️ ธีมสว่าง</button>
+            <button id="bgm-btn" class="icon-btn" type="button" title="เปิด/ปิดเสียงดนตรี">🎵 ดนตรี: เปิด</button>
+            <button id="sfx-btn" class="icon-btn" type="button" title="เปิด/ปิดเสียงเอฟเฟค">🔊 เอฟเฟค: เปิด</button>
+        </div>
+    </div>
+
+    <audio id="bgm" preload="auto"></audio>
+
+    <section id="home-screen" class="screen active">
+        <div class="home-card">
+            <div>
+                <div class="brand-logo">
+                    <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+                        <rect x="13" y="13" width="38" height="38" rx="6" transform="rotate(45 32 32)" fill="#ffffff" stroke="#ee5253" stroke-width="5.5"/>
+                        <rect x="22" y="20" width="13" height="17" rx="2.5" fill="#0fb9b1" transform="rotate(-10 28 28)"/>
+                        <rect x="29" y="25" width="13" height="17" rx="2.5" fill="#2f3640" stroke="#ffffff" stroke-width="1.5" transform="rotate(10 35 33)"/>
+                    </svg>
+                    <div class="brand-text-wrap">
+                        <h1 class="brand-title">เกมการ์ดจับคู่</h1>
+                        <span class="brand-ghs-tag">GHS</span>
+                    </div>
+                </div>
+                <p class="home-subtitle">เลือกระดับความยากและจัดเตรียมตัวช่วยก่อนเริ่มเกม</p>
+            </div>
+
+            <div class="home-mid">
+                <div>
+                    <div class="section-label">เลือกระดับความยาก</div>
+                    <div class="difficulty-selector" id="difficulty-selector" role="group" aria-label="เลือกระดับความยาก">
+                        <button type="button" class="diff-btn active" data-level="easy">
+                            <span class="diff-name">🌱 Basic</span>
+                            <span class="diff-meta">12 ใบ • จำ 10 วิ • เล่น 30 วิ<br>พลาดได้ 3 • ตัวช่วย 1 อย่าง</span>
+                            <span class="diff-best-pill">🏆 สูงสุด: <span id="best-easy">0</span></span>
+                            <span class="diff-best-holder top5-trigger" id="holder-easy" onclick="openTop5Modal(event, 'easy', 'Basic')" title="คลิกเพื่อดู Top 5"></span>
+                        </button>
+                        <button type="button" class="diff-btn" data-level="medium">
+                            <span class="diff-name">⚡ Pro</span>
+                            <span class="diff-meta">18 ใบ • จำ 13 วิ • เล่น 45 วิ<br>พลาดได้ 4 • ผิด -50 • ตัวช่วย 2</span>
+                            <span class="diff-best-pill">🏆 สูงสุด: <span id="best-medium">0</span></span>
+                            <span class="diff-best-holder top5-trigger" id="holder-medium" onclick="openTop5Modal(event, 'medium', 'Pro')" title="คลิกเพื่อดู Top 5"></span>
+                        </button>
+                        <button type="button" class="diff-btn" data-level="hard">
+                            <span class="diff-name">🔥 Max</span>
+                            <span class="diff-meta">24 ใบ • จำ 16 วิ • เล่น 60 วิ<br>พลาดได้ 5 • ผิดหักสะสม • ตัวช่วย 3</span>
+                            <span class="diff-best-pill">🏆 สูงสุด: <span id="best-hard">0</span></span>
+                            <span class="diff-best-holder top5-trigger" id="holder-hard" onclick="openTop5Modal(event, 'hard', 'Max')" title="คลิกเพื่อดู Top 5"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="home-helper-wrap">
+                    <div class="section-label" id="home-helper-header">
+                        เลือกตัวช่วยก่อนเล่น (<span>1</span>/<span>1</span>):
+                    </div>
+                    <div class="helper-rule-note">⏱️ กดใช้ตัวช่วยหักเวลาทันที 5 วิ (ยกเว้น หยุดเวลา) • จบเกมเหลือตัวช่วยรับโบนัสทวีคูณ (+100 / +400 / +900)</div>
+                    <div class="helper-list" id="home-helper-list">
+                        <button type="button" class="helper-chip selected" data-helper="peek" title="เปิดดูไพ่ที่เหลือทั้งหมด 3 วินาที (หยุดเวลาชั่วคราว • หัก 5 วิ)">
+                            <span>👁️</span><span>สแกน 3 วิ</span>
+                        </button>
+                        <button type="button" class="helper-chip" data-helper="magnet" title="จิ้มไพ่ 1 ใบ ดึงคู่มาจับทันที (เริ่ม 1 คู่ • ผิดติดกันเพิ่ม +1 สูงสุด 3 คู่ • หัก 5 วิ)">
+                            <span>🧲</span><span>แม่เหล็กจับคู่</span>
+                        </button>
+                        <button type="button" class="helper-chip" data-helper="radar" title="แสดงกรอบสีจับคู่ให้ไพ่ที่เหลือสูงสุด 3 คู่ นาน 2 วินาที (หัก 5 วิ)">
+                            <span>🎯</span><span>เรดาร์สี 2 วิ</span>
+                        </button>
+                        <button type="button" class="helper-chip" data-helper="freeze" title="หยุดเวลาถอยหลังชั่วคราว 7 วินาที (ไม่หักเวลา)">
+                            <span>❄️</span><span>หยุดเวลา 7 วิ</span>
+                        </button>
+                        <button type="button" class="helper-chip" data-helper="shield" title="ป้องกันการเปิดผิด (เริ่ม 1 ครั้ง • ถูกติดกัน x2 ขึ้นไปอัปเกรดเป็น 2 ครั้ง • หัก 5 วิ)">
+                            <span>🛡️</span><span>โล่กันพลาด</span>
+                        </button>
+                        <button type="button" class="helper-chip" data-helper="double" title="คูณคะแนน 2 เท่า สำหรับการจับคู่ถูก 2 คู่ถัดไป (หัก 5 วิ)">
+                            <svg class="x2-icon-svg" viewBox="0 0 32 24" aria-hidden="true">
+                                <rect x="1" y="1" width="30" height="22" rx="6" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
+                                <text x="16" y="16.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="Segoe UI, sans-serif">x2</text>
+                            </svg>
+                            <span>คะแนน x2</span>
+                        </button>
+                    </div>
+
+                    <!-- ตารางคำอธิบายตัวช่วยที่เลือก -->
+                    <div class="helper-desc-wrap" id="home-helper-desc"></div>
+                </div>
+            </div>
+
+            <button id="start-btn" class="start-big-btn" type="button">เริ่มเกม ▶</button>
+        </div>
+    </section>
+
+    <section id="play-screen" class="screen">
+        <div class="play-header-title">
+            <div class="brand-logo compact">
+                <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+                    <rect x="13" y="13" width="38" height="38" rx="6" transform="rotate(45 32 32)" fill="#ffffff" stroke="#ee5253" stroke-width="5.5"/>
+                    <rect x="22" y="20" width="13" height="17" rx="2.5" fill="#0fb9b1" transform="rotate(-10 28 28)"/>
+                    <rect x="29" y="25" width="13" height="17" rx="2.5" fill="#2f3640" stroke="#ffffff" stroke-width="1.5" transform="rotate(10 35 33)"/>
+                </svg>
+                <div class="brand-text-wrap">
+                    <h2 class="brand-title">เกมการ์ดจับคู่</h2>
+                    <span class="brand-ghs-tag">GHS</span>
+                </div>
+            </div>
+            <span id="play-level-badge" class="level-pill">🌱 Basic</span>
+        </div>
+
+        <div class="play-hud-row">
+            <div class="status-wrapper">
+                <div class="status">
+                    <p title="เวลา"><span id="phase-text" class="stat-icon">⏱️</span> <span id="time-left" class="timer-text stat-val">30</span></p>
+                    <p title="สิทธิ์พลาดที่เหลือ"><span id="mistakes-left-icon" class="stat-icon">❤️</span> <span id="mistakes-left" class="mistake-text stat-val">3</span></p>
+                    <p title="คะแนน"><span class="stat-icon">⭐</span> <span id="score-display" class="score-text stat-val">0</span> <span id="combo-badge" class="combo-badge">x2</span></p>
+                    <p title="คะแนนสูงสุด"><span class="stat-icon">🏆</span> <span id="best-score-display" class="best-text stat-val">0</span></p>
+                    <div class="btn-group">
+                        <button id="skip-btn" class="action-btn secondary" style="display: none;" title="ข้ามจำภาพ">⏭️</button>
+                        <button id="replay-inline-btn" class="action-btn" style="display: none;" title="เล่นอีกครั้ง">เล่นอีกครั้ง</button>
+                        <button id="restart-btn" class="action-btn danger-outline" style="display: none;" title="เริ่มใหม่">↻</button>
+                        <button id="home-btn" class="action-btn home-outline" title="หน้าหลัก">🏠</button>
+                    </div>
+                </div>
+                <div class="time-bar-container">
+                    <div id="time-bar-fill" class="time-bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="helper-panel" id="play-helper-panel">
+                <div class="helper-list" id="play-helper-list"></div>
+            </div>
+        </div>
+
+        <div class="board-wrap">
+            <div class="game-board" id="game-board" data-level="easy"></div>
+        </div>
+    </section>
+
+    <div id="symbol-toast" class="symbol-toast"></div>
+    <div id="freeze-overlay" class="freeze-overlay"></div>
+
+    <div class="modal-overlay" id="helper-warning-modal">
+        <div class="modal-content">
+            <h2>⚠️ ตัวช่วยยังไม่ครบโควต้า</h2>
+            <p id="helper-warning-text"></p>
+            <div class="modal-actions">
+                <button id="warning-back-btn" class="action-btn">กลับไปเลือกเพิ่ม</button>
+                <button id="warning-proceed-btn" class="action-btn modal-btn-close">เริ่มเกมเลย</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <h2 id="modal-title">ผลการเล่น</h2>
+            <div id="modal-record" class="new-record-badge" style="display: none;">🏆 สถิติใหม่!</div>
+            <p id="modal-message">ข้อความ</p>
+
+            <div id="new-record-form" class="new-record-form">
+                <input type="text" id="record-name-input" maxlength="20" placeholder="ใส่ชื่อเพื่อบันทึกอันดับ..." />
+                <button type="button" id="save-record-name-btn" class="action-btn">บันทึก</button>
+            </div>
+            <div id="record-saved-msg" class="record-saved-msg">✅ บันทึกคะแนนลงตาราง Top 5 แล้ว!</div>
+
+            <div id="modal-score-box" class="score-breakdown"></div>
+
+            <div class="leaderboard-box">
+                <div class="leaderboard-title">
+                    <span>🏆 อันดับสูงสุด (<span id="lb-level-name">Basic</span>)</span>
+                    <span>Top 5</span>
+                </div>
+                <ul id="leaderboard-list" class="lb-list"></ul>
+            </div>
+
+            <div class="modal-actions">
+                <button id="modal-replay-btn" class="action-btn">เล่นอีกครั้ง</button>
+                <button id="modal-home-btn" class="action-btn modal-btn-home">🏠 กลับหน้าหลัก</button>
+                <button id="modal-close-btn" class="action-btn modal-btn-close">ปิดดูเฉลย</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าต่าง Pop-up ดู Top 5 -->
+    <div id="top5-modal" class="top5-modal-overlay" onclick="if(event.target===this) closeTop5Modal()">
+        <div class="top5-modal-card">
+            <h3 id="top5-modal-title" class="top5-modal-title">🏆 อันดับสูงสุด Top 5</h3>
+            <ul id="top5-modal-list" class="top5-modal-list"></ul>
+            <button type="button" class="action-btn modal-btn-home" onclick="closeTop5Modal()" style="padding: 8px 24px; font-size: 0.95rem;">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <script>
+        const ghsPool = [
+            "images/ghs1.png", "images/ghs2.png", "images/ghs3.png",
+            "images/ghs4.png", "images/ghs5.png", "images/ghs6.png",
+            "images/ghs7.png", "images/ghs8.png", "images/ghs9.png"
+        ];
+
+        const dgPool = [
+            "images/dg1.svg", "images/dg2.svg", "images/dg3.svg",
+            "images/dg4.svg", "images/dg5.svg", "images/dg6.svg",
+            "images/dg7.svg", "images/dg8.svg", "images/dg9.svg"
+        ];
+
+        const SYMBOL_LABELS = {
+            "images/ghs1.png": "💥 วัตถุระเบิด (GHS)",
+            "images/ghs2.png": "🔥 สารไวไฟ (GHS)",
+            "images/ghs3.png": "⭕ สารออกซิไดซ์ (GHS)",
+            "images/ghs4.png": "🧪 ก๊าซบรรจุภายใต้ความดัน (GHS)",
+            "images/ghs5.png": "⚗️ สารกัดกร่อน (GHS)",
+            "images/ghs6.png": "☠️ พิษเฉียบพลัน (GHS)",
+            "images/ghs7.png": "⚠️ ระคายเคือง / อันตราย (GHS)",
+            "images/ghs8.png": "🫁 อันตรายต่อสุขภาพรุนแรง (GHS)",
+            "images/ghs9.png": "🐟 อันตรายต่อสิ่งแวดล้อม (GHS)",
+            "images/dg1.svg":  "💥 วัตถุระเบิด (DG ประเภท 1)",
+            "images/dg2.svg":  "💨 ก๊าซ (DG ประเภท 2)",
+            "images/dg3.svg":  "🔥 ของเหลวไวไฟ (DG ประเภท 3)",
+            "images/dg4.svg":  "🧱 ของแข็งไวไฟ (DG ประเภท 4)",
+            "images/dg5.svg":  "⭕ สารออกซิไดซ์ (DG ประเภท 5)",
+            "images/dg6.svg":  "☠️ สารพิษ / สารติดเชื้อ (DG ประเภท 6)",
+            "images/dg7.svg":  "☢️ วัสดุกัมมันตรังสี (DG ประเภท 7)",
+            "images/dg8.svg":  "⚗️ สารกัดกร่อน (DG ประเภท 8)",
+            "images/dg9.svg":  "📦 วัตถุอันตรายเบ็ดเตล็ด (DG ประเภท 9)"
+        };
+
+        const DIFFICULTY_CONFIG = {
+            easy:   { label: 'Basic',  badge: '🌱 Basic',  pairsCount: 6,  memoTimeBase: 10, playTimeBase: 30, maxMistakes: 3, penaltyMode: 'none',  penaltyBase: 0,  helperLimit: 1 },
+            medium: { label: 'Pro',    badge: '⚡ Pro',    pairsCount: 9,  memoTimeBase: 13, playTimeBase: 45, maxMistakes: 4, penaltyMode: 'fixed', penaltyBase: 50, helperLimit: 2 },
+            hard:   { label: 'Max',    badge: '🔥 Max',    pairsCount: 12, memoTimeBase: 16, playTimeBase: 60, maxMistakes: 5, penaltyMode: 'combo', penaltyBase: 50, helperLimit: 3 }
+        };
+
+        const UNUSED_HELPER_BONUS_BASE = 100; // ทวีคูณ: count^2 * 100 (1=100, 2=400, 3=900)
+        const HELPER_TIME_COST_SEC = 5;       // หักเวลา 5 วิ เมื่อใช้ตัวช่วย (ยกเว้น หยุดเวลา)
+        const FREEZE_DURATION_SEC = 7;
+        const RADAR_DURATION_MS = 2000;
+
+        const X2_SVG = `
+            <svg class="x2-icon-svg" viewBox="0 0 32 24" aria-hidden="true">
+                <rect x="1" y="1" width="30" height="22" rx="6" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="16" y="16.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="Segoe UI, sans-serif">x2</text>
+            </svg>
+        `;
+
+        const HELPER_META = {
+            peek:   { iconHtml: '<span>👁️</span>', label: 'สแกน 3 วิ',     title: 'เปิดดูไพ่ที่เหลือทั้งหมด 3 วินาที (หยุดเวลาชั่วคราว • กดใช้หักเวลา 5 วิ)' },
+            magnet: { iconHtml: '<span>🧲</span>', label: 'แม่เหล็กจับคู่', title: 'จิ้มไพ่ 1 ใบ ดึงคู่มาจับทันที (เริ่ม 1 คู่ • ผิดติดกันเพิ่ม +1 สูงสุด 3 คู่ • นับคอมโบ • หักเวลา 5 วิ)' },
+            radar:  { iconHtml: '<span>🎯</span>', label: 'เรดาร์สี 2 วิ',  title: 'แสดงกรอบสีจับคู่ให้ไพ่ที่เหลือสูงสุด 3 คู่ นาน 2 วินาที (กดใช้หักเวลา 5 วิ)' },
+            freeze: { iconHtml: '<span>❄️</span>', label: 'หยุดเวลา 7 วิ', title: 'หยุดเวลาถอยหลังชั่วคราว 7 วินาที (ไม่หักเวลา)' },
+            shield: { iconHtml: '<span>🛡️</span>', label: 'โล่กันพลาด',    title: 'กันเปิดผิด ไม่เสียสิทธิ์/คะแนน/คอมโบ (เริ่ม 1 ครั้ง • ถูกติดกัน x2+ อัปเกรดเป็น 2 ครั้ง • หักเวลา 5 วิ)' },
+            double: { iconHtml: X2_SVG,            label: 'คะแนน x2',      title: 'คูณคะแนน 2 เท่า สำหรับการจับคู่ถูก 2 คู่ถัดไป (กดใช้หักเวลา 5 วิ)' }
+        };
+
+        const ALL_HELPERS = ['peek', 'magnet', 'radar', 'freeze', 'shield', 'double'];
+
+        let currentLevel = 'easy', gamePhase = 'idle';
+        let pairsCount = 6, memoTimeBase = 10, playTimeBase = 30, maxMistakes = 3;
+        let mistakesLeft = 3, timeLeft = 30, memoTimeLeft = 10;
+        let score = 0, matchPoints = 0, comboBonus = 0, penaltyTotal = 0;
+        let combo = 0, mistakeCombo = 0, maxCombo = 0;
+        let timerInterval, memoInterval, freezeInterval, peekTimeout, radarTimeout, magnetTimeout, toastTimeout, startDelayTimeout;
+        let flippedCards = [], matchedPairs = 0, isLocked = true;
+        let isBgmMuted = localStorage.getItem('ghs_bgm_muted') === '1';
+        let isSfxMuted = localStorage.getItem('ghs_sfx_muted') === '1';
+        let audioCtx = null;
+        let selectedHelpers = ['peek'], usedHelpers = new Set();
+        let shieldCharges = 0, doubleScoreCharges = 0, magnetCharges = 0, isFrozen = false, isPeeking = false;
+        let lastSummary = null;
+
+        const homeScreen = document.getElementById('home-screen');
+        const playScreen = document.getElementById('play-screen');
+        const themeBtn = document.getElementById('theme-btn');
+        const bgmBtn = document.getElementById('bgm-btn');
+        const sfxBtn = document.getElementById('sfx-btn');
+        const diffButtons = document.querySelectorAll('.diff-btn');
+        const homeHelperHeader = document.getElementById('home-helper-header');
+        const homeHelperChips = document.querySelectorAll('#home-helper-list .helper-chip');
+        const homeHelperDesc = document.getElementById('home-helper-desc');
+        const startBtn = document.getElementById('start-btn');
+        const playLevelBadge = document.getElementById('play-level-badge');
+        const playHelperList = document.getElementById('play-helper-list');
+        const board = document.getElementById('game-board');
+        const symbolToast = document.getElementById('symbol-toast');
+        const freezeOverlay = document.getElementById('freeze-overlay');
+        const skipBtn = document.getElementById('skip-btn');
+        const replayInlineBtn = document.getElementById('replay-inline-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const homeBtn = document.getElementById('home-btn');
+        const mistakesDisplay = document.getElementById('mistakes-left');
+        const timeDisplay = document.getElementById('time-left');
+        const timeBarFill = document.getElementById('time-bar-fill');
+        const scoreDisplay = document.getElementById('score-display');
+        const bestScoreDisplay = document.getElementById('best-score-display');
+        const comboBadge = document.getElementById('combo-badge');
+        const phaseText = document.getElementById('phase-text');
+        const helperWarningModal = document.getElementById('helper-warning-modal');
+        const helperWarningText = document.getElementById('helper-warning-text');
+        const warningBackBtn = document.getElementById('warning-back-btn');
+        const warningProceedBtn = document.getElementById('warning-proceed-btn');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalRecord = document.getElementById('modal-record');
+        const modalMessage = document.getElementById('modal-message');
+        const newRecordForm = document.getElementById('new-record-form');
+        const recordNameInput = document.getElementById('record-name-input');
+        const saveRecordNameBtn = document.getElementById('save-record-name-btn');
+        const recordSavedMsg = document.getElementById('record-saved-msg');
+        const modalScoreBox = document.getElementById('modal-score-box');
+        const modalReplayBtn = document.getElementById('modal-replay-btn');
+        const modalHomeBtn = document.getElementById('modal-home-btn');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        // ================= ระบบคำนวณสิทธิ์อัปเกรดตัวช่วย =================
+        // แม่เหล็ก: ขั้นต่ำ 1 คู่, ผิดต่อเนื่อง +1 คู่ สูงสุด 3 คู่
+        function getMagnetReadyCharges() {
+            return Math.min(3, 1 + mistakeCombo);
+        }
+
+        // โล่กันพลาด: ขั้นต่ำ 1 ครั้ง, ถูกต่อเนื่อง (combo >= 2) อัปเกรดเป็น 2 ครั้ง
+        function getShieldReadyCharges() {
+            return combo >= 2 ? 2 : 1;
+        }
+
+        // หักเวลา 5 วิ เมื่อใช้ตัวช่วย (ยกเว้น หยุดเวลา) — คืนค่า true ถ้าเวลาหมดจนเกมจบ
+        function applyHelperTimeCost() {
+            timeLeft = Math.max(0, timeLeft - HELPER_TIME_COST_SEC);
+            timeDisplay.textContent = timeLeft;
+            updateTimeBar(timeLeft, playTimeBase, false);
+            showFloatingScore(timeDisplay, `-${HELPER_TIME_COST_SEC} วิ`, false);
+            if (timeLeft <= 0) {
+                handleGameOver('หมดเวลา!', `เวลาหมดลงจากการใช้ตัวช่วย ⏳\n(จับคู่ไปได้ทั้งหมด ${matchedPairs} คู่)`);
+                return true;
+            }
+            return false;
+        }
+
+        // ================= ระบบสุ่มเพลงประกอบ (MP3 พิมพ์เล็กทั้งหมด) =================
+        const bgm = document.getElementById('bgm');
+        bgm.volume = 0.35;
+
+        const BGM_PLAYLIST = [
+            "sounds/epicasy.mp3",
+            "sounds/cinematic.mp3",
+            "sounds/colossal.mp3",
+            "sounds/iconic.mp3",
+            "sounds/wherewebelong.mp3",
+            "sounds/adventuresbegin.mp3",
+            "sounds/heroes.mp3",
+            "sounds/castle.mp3",
+            "sounds/champions.mp3"
+        ];
+        let lastBgmIndex = -1;
+
+        function playRandomBgm() {
+            if (isBgmMuted) return;
+            let nextIndex;
+            do {
+                nextIndex = Math.floor(Math.random() * BGM_PLAYLIST.length);
+            } while (BGM_PLAYLIST.length > 1 && nextIndex === lastBgmIndex);
+
+            lastBgmIndex = nextIndex;
+            bgm.src = BGM_PLAYLIST[nextIndex];
+            bgm.currentTime = 0;
+            bgm.play().catch(() => {});
+        }
+
+        bgm.addEventListener('ended', () => {
+            if (!isBgmMuted && playScreen.classList.contains('active') && gamePhase !== 'ended') {
+                playRandomBgm();
+            }
+        });
+
+        function updateAudioButtonsUI() {
+            bgmBtn.textContent = isBgmMuted ? '🎵 ดนตรี: ปิด' : '🎵 ดนตรี: เปิด';
+            bgmBtn.classList.toggle('muted', isBgmMuted);
+            sfxBtn.textContent = isSfxMuted ? '🔇 เอฟเฟค: ปิด' : '🔊 เอฟเฟค: เปิด';
+            sfxBtn.classList.toggle('muted', isSfxMuted);
+        }
+
+        bgmBtn.addEventListener('click', () => {
+            isBgmMuted = !isBgmMuted;
+            localStorage.setItem('ghs_bgm_muted', isBgmMuted ? '1' : '0');
+            updateAudioButtonsUI();
+            if (isBgmMuted) {
+                bgm.pause();
+            } else if (playScreen.classList.contains('active') && gamePhase !== 'ended') {
+                if (!bgm.getAttribute('src')) playRandomBgm();
+                else bgm.play().catch(() => {});
+            }
+            playSound('flip');
+        });
+
+        sfxBtn.addEventListener('click', () => {
+            isSfxMuted = !isSfxMuted;
+            localStorage.setItem('ghs_sfx_muted', isSfxMuted ? '1' : '0');
+            updateAudioButtonsUI();
+            if (!isSfxMuted) playSound('flip');
+        });
+
+        // ================= ธีมและเสียงเอฟเฟค =================
+        function applyTheme(theme) {
+            const isLight = theme === 'light';
+            document.body.classList.toggle('light-theme', isLight);
+            themeBtn.textContent = isLight ? '🌙 ธีมมืด' : '☀️ ธีมสว่าง';
+            localStorage.setItem('ghs_theme', theme);
+        }
+
+        themeBtn.addEventListener('click', () => {
+            applyTheme(document.body.classList.contains('light-theme') ? 'dark' : 'light');
+            playSound('flip');
+        });
+
+        function showSymbolToast(imgUrl) {
+            const label = SYMBOL_LABELS[imgUrl];
+            if (!label) return;
+            clearTimeout(toastTimeout);
+            symbolToast.textContent = label;
+            symbolToast.classList.add('show');
+            toastTimeout = setTimeout(() => symbolToast.classList.remove('show'), 1900);
+        }
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+            if (isSfxMuted) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const startTime = ctx.currentTime + delay;
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
+            gain.gain.setValueAtTime(volume, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        function playSound(event, comboLevel = 1) {
+            if (isSfxMuted) return;
+            if (event === 'flip') playTone(520, 0.06, 'triangle', 0.08);
+            else if (event === 'match') {
+                const baseFreq = 523.25 + Math.min(comboLevel - 1, 6) * 45;
+                playTone(baseFreq, 0.12, 'sine', 0.14, 0);
+                playTone(baseFreq * 1.25, 0.18, 'sine', 0.14, 0.08);
+            } else if (event === 'wrong') {
+                playTone(220, 0.14, 'sawtooth', 0.08, 0);
+                playTone(165, 0.2, 'sawtooth', 0.08, 0.1);
+            } else if (event === 'win') {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, 0.22, 'triangle', 0.14, idx * 0.09));
+            } else if (event === 'lose') {
+                [349.23, 311.13, 277.18, 220].forEach((f, idx) => playTone(f, 0.22, 'sawtooth', 0.08, idx * 0.11));
+            }
+        }
+
+        function showFloatingScore(anchorEl, text, isPositive) {
+            if (!anchorEl) return;
+            const rect = anchorEl.getBoundingClientRect();
+            const el = document.createElement('div');
+            el.className = `score-float ${isPositive ? 'plus' : 'minus'}`;
+            el.textContent = text;
+            el.style.left = `${rect.left + rect.width / 2}px`;
+            el.style.top = `${rect.top + rect.height / 3}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 900);
+        }
+
+        function showFreezeCountdownNumber(num) {
+            freezeOverlay.innerHTML = '';
+            const el = document.createElement('div');
+            el.className = 'freeze-number';
+            el.textContent = num;
+            freezeOverlay.appendChild(el);
+        }
+
+        function launchConfetti() {
+            const colors = ['#0fb9b1', '#fbc531', '#ff6b6b', '#a29bfe', '#20bf6b', '#ff9f43'];
+            for (let i = 0; i < 42; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDuration = `${1.8 + Math.random() * 1.2}s`;
+                piece.style.animationDelay = `${Math.random() * 0.35}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3300);
+            }
+        }
+
+        function clearRadarHighlights() {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('radar-c0', 'radar-c1', 'radar-c2'));
+        }
+
+        function updateTimeBar(current, total, isMemo) {
+            const pct = Math.max(0, Math.min(100, (current / total) * 100));
+            timeBarFill.style.width = `${pct}%`;
+            timeBarFill.classList.remove('memo', 'danger', 'frozen');
+            if (isFrozen) timeBarFill.classList.add('frozen');
+            else if (isMemo) timeBarFill.classList.add('memo');
+            else if (pct <= 25) timeBarFill.classList.add('danger');
+        }
+
+        function getBestScore(level) { return parseInt(localStorage.getItem(`ghs_highscore_${level}`) || '0', 10); }
+        function getBestHolder(level) { return localStorage.getItem(`ghs_highscore_name_${level}`) || ''; }
+        function getLeaderboard(level) {
+            try { return JSON.parse(localStorage.getItem(`ghs_matching_lb_${level}`) || '[]'); }
+            catch { return []; }
+        }
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function updateHomeBestScores() {
+            ['easy', 'medium', 'hard'].forEach(lvl => {
+                const topEntry = getLeaderboard(lvl)[0];
+                const savedBest = getBestScore(lvl);
+                const bestVal = Math.max(savedBest, topEntry ? topEntry.score : 0);
+                const holder = getBestHolder(lvl);
+                const scoreEl = document.getElementById(`best-${lvl}`);
+                const holderEl = document.getElementById(`holder-${lvl}`);
+                if (scoreEl) scoreEl.textContent = bestVal.toLocaleString();
+                if (holderEl) {
+                    if (topEntry && topEntry.name) {
+                        holderEl.textContent = `👑 ${topEntry.name}${topEntry.completed ? ' 🏁' : ''}`;
+                    } else {
+                        holderEl.textContent = (bestVal > 0 && holder) ? `👑 ${holder}` : '📊 ดู Top 5';
+                    }
+                }
+            });
+        }
+
+        function openTop5Modal(event, lvl, levelLabel) {
+            event.stopPropagation();
+            const modalEl = document.getElementById('top5-modal');
+            const titleEl = document.getElementById('top5-modal-title');
+            const listEl = document.getElementById('top5-modal-list');
+
+            titleEl.textContent = `🏆 Top 5 ระดับ ${levelLabel}`;
+            const top5 = getLeaderboard(lvl);
+
+            if (top5.length === 0) {
+                listEl.innerHTML = `<li style="justify-content:center; opacity:0.7;">ยังไม่มีสถิติในระดับนี้</li>`;
+            } else {
+                const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+                listEl.innerHTML = top5.map((item, i) => `
+                    <li>
+                        <span><b>${medals[i]}</b> ${escapeHtml(item.name)}${item.completed ? ' 🏁' : ''}</span>
+                        <span style="font-weight:800; color:var(--accent);">${item.score.toLocaleString()}</span>
+                    </li>
+                `).join('');
+            }
+            modalEl.classList.add('show');
+        }
+
+        function closeTop5Modal() {
+            document.getElementById('top5-modal').classList.remove('show');
+        }
+
+        function updateBestScore(level, finalScore) {
+            const currentBest = getBestScore(level);
+            if (finalScore > currentBest) {
+                localStorage.setItem(`ghs_highscore_${level}`, String(finalScore));
+                bestScoreDisplay.textContent = finalScore.toLocaleString();
+                updateHomeBestScores();
+                return true;
+            }
+            return false;
+        }
+
+        function syncDefaultHelpersForLevel() {
+            const limit = DIFFICULTY_CONFIG[currentLevel].helperLimit;
+            selectedHelpers = selectedHelpers.filter(h => ALL_HELPERS.includes(h)).slice(0, limit);
+            for (const h of ALL_HELPERS) {
+                if (selectedHelpers.length >= limit) break;
+                if (!selectedHelpers.includes(h)) selectedHelpers.push(h);
+            }
+        }
+
+        function renderHomeHelperDescTable() {
+            if (selectedHelpers.length === 0) {
+                homeHelperDesc.innerHTML = `<div class="helper-desc-empty">ยังไม่ได้เลือกตัวช่วย (คลิกเลือกด้านบนเพื่อดูคำอธิบาย)</div>`;
+                return;
+            }
+            const rows = selectedHelpers.map(id => {
+                const meta = HELPER_META[id];
+                return `
+                    <tr>
+                        <td><span class="helper-desc-name">${meta.iconHtml}<span>${meta.label}</span></span></td>
+                        <td>${meta.title}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            homeHelperDesc.innerHTML = `
+                <table class="helper-desc-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 32%;">ตัวช่วยที่เลือก</th>
+                            <th>คำอธิบาย / เงื่อนไขพิเศษ</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        function renderHomeHelperPanel() {
+            const limit = DIFFICULTY_CONFIG[currentLevel].helperLimit;
+            homeHelperHeader.innerHTML = `เลือกตัวช่วยก่อนเล่น (<span>${selectedHelpers.length}</span>/<span>${limit}</span>):`;
+            homeHelperChips.forEach(chip => chip.classList.toggle('selected', selectedHelpers.includes(chip.dataset.helper)));
+            renderHomeHelperDescTable();
+        }
+
+        function toggleHelperSelection(helperId, chipEl) {
+            const limit = DIFFICULTY_CONFIG[currentLevel].helperLimit;
+            const idx = selectedHelpers.indexOf(helperId);
+            if (idx !== -1) {
+                selectedHelpers.splice(idx, 1);
+                playSound('flip');
+            } else {
+                if (selectedHelpers.length < limit) {
+                    selectedHelpers.push(helperId);
+                    playSound('flip');
+                } else if (limit === 1) {
+                    selectedHelpers = [helperId];
+                    playSound('flip');
+                } else {
+                    showFloatingScore(chipEl, `เลือกได้สูงสุด ${limit} อย่าง`, false);
+                    playSound('wrong');
+                    return;
+                }
+            }
+            renderHomeHelperPanel();
+        }
+
+        function renderPlayHelperPanel() {
+            playHelperList.innerHTML = '';
+            if (selectedHelpers.length === 0) {
+                playHelperList.innerHTML = '<span style="font-size: 0.85rem; color: var(--text-muted);">ไม่มีตัวช่วย</span>';
+                return;
+            }
+
+            selectedHelpers.forEach(id => {
+                const meta = HELPER_META[id];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'helper-chip icon-only';
+
+                const isUsed = usedHelpers.has(id);
+                const isShieldActive = id === 'shield' && shieldCharges > 0;
+                const isDoubleActive = id === 'double' && doubleScoreCharges > 0;
+                const isMagnetActive = id === 'magnet' && magnetCharges > 0;
+                const isEffectActive = isShieldActive || isDoubleActive || isMagnetActive;
+
+                let chargeBadge = '';
+                let isUpgradedReady = false;
+                let tooltipText = `${meta.label} — ${meta.title}`;
+
+                if (id === 'double' && isDoubleActive) {
+                    chargeBadge = `<span class="helper-charge-badge">${doubleScoreCharges}</span>`;
+                } else if (id === 'magnet') {
+                    if (isMagnetActive) {
+                        chargeBadge = `<span class="helper-charge-badge">${magnetCharges}</span>`;
+                    } else if (!isUsed) {
+                        const readyCount = getMagnetReadyCharges();
+                        isUpgradedReady = readyCount > 1;
+                        chargeBadge = `<span class="helper-charge-badge ${isUpgradedReady ? 'ready-up' : 'ready-base'}">${readyCount}</span>`;
+                        tooltipText = `${meta.label} (พร้อมใช้ ${readyCount} คู่) — ${meta.title}`;
+                    }
+                } else if (id === 'shield') {
+                    if (isShieldActive) {
+                        chargeBadge = `<span class="helper-charge-badge">${shieldCharges}</span>`;
+                    } else if (!isUsed) {
+                        const readyCount = getShieldReadyCharges();
+                        isUpgradedReady = readyCount > 1;
+                        chargeBadge = `<span class="helper-charge-badge ${isUpgradedReady ? 'ready-up' : 'ready-base'}">${readyCount}</span>`;
+                        tooltipText = `${meta.label} (พร้อมใช้ ${readyCount} ครั้ง) — ${meta.title}`;
+                    }
+                }
+
+                btn.title = tooltipText;
+                btn.innerHTML = `${meta.iconHtml}${chargeBadge}`;
+                btn.classList.toggle('active-effect', isEffectActive);
+                btn.classList.toggle('upgraded-ready', isUpgradedReady && gamePhase === 'play');
+                btn.classList.toggle('used', isUsed && !isEffectActive);
+                btn.disabled = gamePhase !== 'play' || isUsed || isPeeking;
+                btn.addEventListener('click', () => useHelper(id));
+                playHelperList.appendChild(btn);
+            });
+        }
+
+        function showScreen(screenName) {
+            homeScreen.classList.toggle('active', screenName === 'home');
+            playScreen.classList.toggle('active', screenName === 'play');
+            if (screenName === 'home') bgm.pause();
+        }
+
+        function updateScoreUI() {
+            scoreDisplay.textContent = score.toLocaleString();
+            comboBadge.classList.remove('show', 'penalty');
+            if (combo > 1) {
+                comboBadge.textContent = `🔥 x${combo}`;
+                void comboBadge.offsetWidth;
+                comboBadge.classList.add('show');
+            } else if (DIFFICULTY_CONFIG[currentLevel].penaltyMode === 'combo' && mistakeCombo > 1) {
+                comboBadge.textContent = `💀 -x${mistakeCombo}`;
+                comboBadge.classList.add('penalty');
+                void comboBadge.offsetWidth;
+                comboBadge.classList.add('show');
+            }
+        }
+
+        function setGameControlState(phase) {
+            gamePhase = phase;
+            skipBtn.style.display = phase === 'memo' ? 'inline-block' : 'none';
+            restartBtn.style.display = (phase === 'memo' || phase === 'play') ? 'inline-block' : 'none';
+            replayInlineBtn.style.display = phase === 'ended' ? 'inline-block' : 'none';
+            homeBtn.style.display = 'inline-block';
+            renderPlayHelperPanel();
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function applyDifficultySettings() {
+            const cfg = DIFFICULTY_CONFIG[currentLevel];
+            board.setAttribute('data-level', currentLevel);
+            playLevelBadge.textContent = cfg.badge;
+            pairsCount = cfg.pairsCount;
+            memoTimeBase = cfg.memoTimeBase;
+            playTimeBase = cfg.playTimeBase;
+            maxMistakes = cfg.maxMistakes;
+            timeDisplay.textContent = playTimeBase;
+            mistakesDisplay.textContent = maxMistakes;
+            bestScoreDisplay.textContent = getBestScore(currentLevel).toLocaleString();
+            phaseText.textContent = "⏱️";
+            phaseText.style.color = "";
+            updateTimeBar(playTimeBase, playTimeBase, false);
+        }
+
+        function createBoard() {
+            board.innerHTML = '';
+            const activePool = currentLevel === 'hard' ? [...ghsPool, ...dgPool] : [...ghsPool];
+            let shuffledPool = shuffle(activePool);
+            let selectedSymbols = pairsCount <= shuffledPool.length
+                ? shuffledPool.slice(0, pairsCount)
+                : [...shuffledPool, ...shuffle([...shuffledPool]).slice(0, pairsCount - shuffledPool.length)];
+            const gameDeck = shuffle([...selectedSymbols, ...selectedSymbols]);
+
+            gameDeck.forEach(imgUrl => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.dataset.item = imgUrl;
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front"></div>
+                        <div class="card-back"><img src="${imgUrl}" alt="GHS / DG Symbol"></div>
+                    </div>
+                `;
+                card.addEventListener('click', () => flipCard(card));
+                board.appendChild(card);
+            });
+        }
+
+        function clearAllTimers() {
+            clearInterval(timerInterval);
+            clearInterval(memoInterval);
+            clearInterval(freezeInterval);
+            clearTimeout(peekTimeout);
+            clearTimeout(radarTimeout);
+            clearTimeout(magnetTimeout);
+            clearTimeout(toastTimeout);
+            clearTimeout(startDelayTimeout);
+            isFrozen = false;
+            isPeeking = false;
+            freezeOverlay.innerHTML = '';
+            symbolToast.classList.remove('show');
+            clearRadarHighlights();
+        }
+
+        function attemptStartGame() {
+            const cfg = DIFFICULTY_CONFIG[currentLevel];
+            if (selectedHelpers.length < cfg.helperLimit) {
+                const remaining = cfg.helperLimit - selectedHelpers.length;
+                helperWarningText.textContent = `ระดับ ${cfg.label} เลือกตัวช่วยได้ ${cfg.helperLimit} อย่าง (ตอนนี้เลือกไว้ ${selectedHelpers.length} อย่าง เหลือสิทธิ์อีก ${remaining} อย่าง) ต้องการกลับไปเลือกเพิ่มไหม?`;
+                helperWarningModal.style.display = 'flex';
+                playSound('wrong');
+                return;
+            }
+            playSound('flip');
+            startGame();
+        }
+
+        function startGame(delayFlip = true) {
+            clearAllTimers();
+            modal.style.display = 'none';
+            helperWarningModal.style.display = 'none';
+            showScreen('play');
+            applyDifficultySettings();
+
+            mistakesLeft = maxMistakes;
+            timeLeft = playTimeBase;
+            memoTimeLeft = memoTimeBase;
+            matchedPairs = 0;
+            flippedCards = [];
+            score = 0; matchPoints = 0; comboBonus = 0; penaltyTotal = 0;
+            combo = 0; mistakeCombo = 0; maxCombo = 0;
+            usedHelpers = new Set();
+            shieldCharges = 0;
+            doubleScoreCharges = 0;
+            magnetCharges = 0;
+
+            mistakesDisplay.textContent = mistakesLeft;
+            updateScoreUI();
+            setGameControlState('memo');
+            isLocked = true;
+
+            phaseText.textContent = "🧠";
+            timeDisplay.textContent = memoTimeLeft;
+            updateTimeBar(memoTimeLeft, memoTimeBase, true);
+
+            createBoard();
+
+            if (!isBgmMuted) playRandomBgm();
+
+            const beginMemoPhase = () => {
+                skipBtn.style.display = 'inline-block';
+                playSound('flip');
+                document.querySelectorAll('.card').forEach(card => card.classList.add('flip'));
+
+                memoInterval = setInterval(() => {
+                    memoTimeLeft--;
+                    timeDisplay.textContent = memoTimeLeft;
+                    updateTimeBar(memoTimeLeft, memoTimeBase, true);
+                    if (memoTimeLeft <= 0) enterPlayPhase();
+                }, 1000);
+            };
+
+            if (delayFlip) {
+                skipBtn.style.display = 'none';
+                startDelayTimeout = setTimeout(beginMemoPhase, 1500);
+            } else {
+                beginMemoPhase();
+            }
+        }
+
+        function enterPlayPhase() {
+            clearInterval(memoInterval);
+            document.querySelectorAll('.card').forEach(card => card.classList.remove('flip'));
+            isLocked = false;
+            phaseText.textContent = "⏱️";
+            timeDisplay.textContent = timeLeft;
+            updateTimeBar(timeLeft, playTimeBase, false);
+            setGameControlState('play');
+            startCountdown();
+        }
+
+        function goHome() {
+            clearAllTimers();
+            bgm.pause();
+            modal.style.display = 'none';
+            helperWarningModal.style.display = 'none';
+            isLocked = true;
+            gamePhase = 'idle';
+            updateHomeBestScores();
+            renderHomeHelperPanel();
+            showScreen('home');
+        }
+
+        function startCountdown() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (isFrozen || isPeeking) return;
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+                updateTimeBar(timeLeft, playTimeBase, false);
+                if (timeLeft <= 0) {
+                    handleGameOver('หมดเวลา!', `คุณจับคู่ไม่สำเร็จภายในเวลาที่กำหนด ⏳\n(จับคู่ไปได้ทั้งหมด ${matchedPairs} คู่)`);
+                }
+            }, 1000);
+        }
+
+        function triggerWin() {
+            clearAllTimers();
+            bgm.pause();
+            shieldCharges = 0;
+            doubleScoreCharges = 0;
+            magnetCharges = 0;
+            const cfg = DIFFICULTY_CONFIG[currentLevel];
+            const timeBonus = timeLeft * 20;
+            const lifeBonus = mistakesLeft * 50;
+            const unusedHelpersCount = selectedHelpers.filter(id => !usedHelpers.has(id)).length;
+            // โบนัสตัวช่วยที่เหลือแบบทวีคูณ: 1 = +100, 2 = +400, 3 = +900
+            const unusedHelperBonus = unusedHelpersCount > 0
+                ? (unusedHelpersCount * unusedHelpersCount * UNUSED_HELPER_BONUS_BASE)
+                : 0;
+            const totalScore = score + timeBonus + lifeBonus + unusedHelperBonus;
+            score = totalScore;
+            updateScoreUI();
+            const isNewRecord = updateBestScore(currentLevel, totalScore);
+
+            setTimeout(() => {
+                playSound('win');
+                launchConfetti();
+                showModal('เยี่ยมมาก!', `คุณพิชิตระดับ ${cfg.label} สำเร็จ! 🎉`, {
+                    matchPoints, comboBonus, penaltyTotal, maxCombo,
+                    timeBonus, lifeBonus, unusedHelpersCount, unusedHelperBonus,
+                    totalScore, bestScore: getBestScore(currentLevel), isNewRecord, won: true
+                });
+                setGameControlState('ended');
+            }, 500);
+        }
+
+        function triggerMagnetOnCard(firstCard) {
+            const partner = Array.from(document.querySelectorAll('.card'))
+                .find(c => c !== firstCard && !c.classList.contains('matched') && c.dataset.item === firstCard.dataset.item);
+            if (!partner) return false;
+
+            magnetCharges--;
+            isLocked = true;
+            renderPlayHelperPanel();
+
+            magnetTimeout = setTimeout(() => {
+                playSound('flip');
+                partner.classList.add('flip');
+                flippedCards.push(partner);
+                checkMatch(true);
+            }, 220);
+            return true;
+        }
+
+        function useHelper(helperId) {
+            if (gamePhase !== 'play' || usedHelpers.has(helperId) || isPeeking) return;
+
+            if (helperId === 'peek') {
+                usedHelpers.add('peek');
+                if (applyHelperTimeCost()) return;
+                isPeeking = true;
+                const wasLocked = isLocked;
+                isLocked = true;
+                playSound('flip');
+                renderPlayHelperPanel();
+                const hiddenCards = Array.from(document.querySelectorAll('.card'))
+                    .filter(c => !c.classList.contains('matched') && !c.classList.contains('flip'));
+                hiddenCards.forEach(c => c.classList.add('flip'));
+                peekTimeout = setTimeout(() => {
+                    hiddenCards.forEach(c => c.classList.remove('flip'));
+                    isPeeking = false;
+                    isLocked = wasLocked;
+                    renderPlayHelperPanel();
+                }, 3000);
+            } else if (helperId === 'magnet') {
+                if (isLocked) return;
+                const charges = getMagnetReadyCharges();
+                usedHelpers.add('magnet');
+                if (applyHelperTimeCost()) return;
+                magnetCharges = charges;
+                playSound('match', 2);
+                showFloatingScore(scoreDisplay, `🧲 แม่เหล็กพร้อม (${charges} คู่)!`, true);
+                renderPlayHelperPanel();
+
+                if (flippedCards.length === 1) {
+                    triggerMagnetOnCard(flippedCards[0]);
+                }
+            } else if (helperId === 'radar') {
+                const unmatched = Array.from(document.querySelectorAll('.card'))
+                    .filter(c => !c.classList.contains('matched') && !c.classList.contains('flip'));
+                const groups = {};
+                unmatched.forEach(c => {
+                    const key = c.dataset.item;
+                    if (!groups[key]) groups[key] = [];
+                    groups[key].push(c);
+                });
+                const validPairs = shuffle(Object.values(groups).filter(arr => arr.length >= 2)).slice(0, 3);
+                if (validPairs.length === 0) return;
+
+                usedHelpers.add('radar');
+                if (applyHelperTimeCost()) return;
+                clearTimeout(radarTimeout);
+                clearRadarHighlights();
+                playSound('match', 2);
+                showFloatingScore(scoreDisplay, `🎯 เรดาร์สี 2 วิ (${validPairs.length} คู่)!`, true);
+
+                validPairs.forEach((pair, idx) => {
+                    pair.slice(0, 2).forEach(card => card.classList.add(`radar-c${idx}`));
+                });
+
+                renderPlayHelperPanel();
+                radarTimeout = setTimeout(() => {
+                    clearRadarHighlights();
+                }, RADAR_DURATION_MS);
+            } else if (helperId === 'freeze') {
+                // ยกเว้น หยุดเวลา — ไม่หักเวลา 5 วิ
+                usedHelpers.add('freeze');
+                isFrozen = true;
+                let freezeLeft = FREEZE_DURATION_SEC;
+                playSound('match', 2);
+                phaseText.textContent = "❄️";
+                updateTimeBar(timeLeft, playTimeBase, false);
+                showFreezeCountdownNumber(freezeLeft);
+                renderPlayHelperPanel();
+
+                clearInterval(freezeInterval);
+                freezeInterval = setInterval(() => {
+                    freezeLeft--;
+                    if (freezeLeft <= 0) {
+                        clearInterval(freezeInterval);
+                        isFrozen = false;
+                        freezeOverlay.innerHTML = '';
+                        if (gamePhase === 'play') {
+                            phaseText.textContent = "⏱️";
+                            updateTimeBar(timeLeft, playTimeBase, false);
+                        }
+                    } else if (gamePhase === 'play') {
+                        showFreezeCountdownNumber(freezeLeft);
+                        playTone(660, 0.08, 'sine', 0.07);
+                    }
+                }, 1000);
+            } else if (helperId === 'shield') {
+                const charges = getShieldReadyCharges();
+                usedHelpers.add('shield');
+                if (applyHelperTimeCost()) return;
+                shieldCharges = charges;
+                playSound('match', 2);
+                showFloatingScore(scoreDisplay, `🛡️ โล่พร้อม (${charges} ครั้ง)!`, true);
+                renderPlayHelperPanel();
+            } else if (helperId === 'double') {
+                usedHelpers.add('double');
+                if (applyHelperTimeCost()) return;
+                doubleScoreCharges = 2;
+                playSound('match', 3);
+                showFloatingScore(scoreDisplay, 'x2 คะแนน (2 คู่)!', true);
+                renderPlayHelperPanel();
+            }
+        }
+
+        function flipCard(card) {
+            if (isLocked || card.classList.contains('flip') || card.classList.contains('matched')) return;
+            playSound('flip');
+            card.classList.add('flip');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 1 && magnetCharges > 0) {
+                triggerMagnetOnCard(card);
+                return;
+            }
+            if (flippedCards.length === 2) checkMatch(false);
+        }
+
+        function checkMatch(fromMagnet = false) {
+            isLocked = true;
+            const [card1, card2] = flippedCards;
+            const cfg = DIFFICULTY_CONFIG[currentLevel];
+
+            if (card1.dataset.item === card2.dataset.item) {
+                matchedPairs++;
+                combo++;
+                mistakeCombo = 0;
+                if (combo > maxCombo) maxCombo = combo;
+
+                let base = 100, bonus = (combo - 1) * 100, isDouble = false;
+                if (doubleScoreCharges > 0) {
+                    base *= 2; bonus *= 2; doubleScoreCharges--; isDouble = true;
+                }
+
+                const gained = base + bonus;
+                matchPoints += base; comboBonus += bonus; score += gained;
+                updateScoreUI();
+                renderPlayHelperPanel();
+                playSound('match', combo);
+
+                const prefix = fromMagnet ? '🧲 ' : '';
+                const floatText = isDouble
+                    ? `${prefix}+${gained} (x2)`
+                    : (combo > 1 ? `${prefix}+${gained} 🔥` : `${prefix}+${gained}`);
+                showFloatingScore(card2, floatText, true);
+                showSymbolToast(card1.dataset.item);
+
+                card1.classList.remove('radar-c0', 'radar-c1', 'radar-c2');
+                card2.classList.remove('radar-c0', 'radar-c1', 'radar-c2');
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                flippedCards = [];
+
+                if (matchedPairs === pairsCount) triggerWin();
+                else isLocked = false;
+            } else {
+                if (shieldCharges > 0) {
+                    shieldCharges--;
+                    playSound('flip');
+                    showFloatingScore(card2, shieldCharges > 0 ? `🛡️ กันพลาด! (เหลือ ${shieldCharges})` : '🛡️ ป้องกันพลาด!', true);
+                    renderPlayHelperPanel();
+                    setTimeout(() => {
+                        card1.classList.remove('flip');
+                        card2.classList.remove('flip');
+                        flippedCards = [];
+                        isLocked = false;
+                    }, 850);
+                    return;
+                }
+
+                combo = 0;
+                mistakeCombo++;
+                let deduct = cfg.penaltyMode === 'fixed' ? cfg.penaltyBase : (cfg.penaltyMode === 'combo' ? cfg.penaltyBase * mistakeCombo : 0);
+                if (deduct > 0) {
+                    const actualDeduct = Math.min(score, deduct);
+                    score = Math.max(0, score - deduct);
+                    penaltyTotal += actualDeduct;
+                    showFloatingScore(card2, cfg.penaltyMode === 'combo' && mistakeCombo > 1 ? `-${deduct} 💀x${mistakeCombo}` : `-${deduct}`, false);
+                }
+
+                updateScoreUI();
+                renderPlayHelperPanel();
+                playSound('wrong');
+                card1.classList.add('wrong');
+                card2.classList.add('wrong');
+                mistakesLeft--;
+                mistakesDisplay.textContent = mistakesLeft;
+
+                if (mistakesLeft === 0) {
+                    setTimeout(() => {
+                        card1.classList.remove('wrong');
+                        card2.classList.remove('wrong');
+                        handleGameOver('เกมโอเวอร์!', `คุณทายพลาดครบโควต้าแล้ว 😭\n(จับคู่ไปได้ทั้งหมด ${matchedPairs} คู่)`);
+                    }, 550);
+                } else {
+                    setTimeout(() => {
+                        card1.classList.remove('flip', 'wrong');
+                        card2.classList.remove('flip', 'wrong');
+                        flippedCards = [];
+                        isLocked = false;
+                    }, 950);
+                }
+            }
+        }
+
+        function handleGameOver(title, message) {
+            clearAllTimers();
+            bgm.pause();
+            shieldCharges = 0;
+            doubleScoreCharges = 0;
+            magnetCharges = 0;
+            isLocked = true;
+            playSound('lose');
+            document.querySelectorAll('.card').forEach(card => card.classList.add('flip'));
+            const isNewRecord = updateBestScore(currentLevel, score);
+
+            setTimeout(() => {
+                showModal(title, message, {
+                    matchPoints, comboBonus, penaltyTotal, maxCombo,
+                    timeBonus: 0, lifeBonus: 0, unusedHelpersCount: 0, unusedHelperBonus: 0,
+                    totalScore: score, bestScore: getBestScore(currentLevel), isNewRecord, won: false
+                });
+                setGameControlState('ended');
+            }, 400);
+        }
+
+        function renderModalScoreBox(summary) {
+            const comboLabel = summary.maxCombo > 1 ? ` (สูงสุด x${summary.maxCombo})` : '';
+            const holder = getBestHolder(currentLevel);
+            const holderText = holder ? ` (${holder})` : '';
+
+            modalScoreBox.innerHTML = `
+                <div class="score-row"><span>คะแนนจับคู่ (${matchedPairs} คู่)</span><span>+${summary.matchPoints.toLocaleString()}</span></div>
+                <div class="score-row"><span>โบนัสคอมโบ${comboLabel}</span><span>+${summary.comboBonus.toLocaleString()}</span></div>
+                ${summary.penaltyTotal > 0 ? `<div class="score-row" style="color: #e84118;"><span>หักคะแนนเปิดผิด</span><span>-${summary.penaltyTotal.toLocaleString()}</span></div>` : ''}
+                ${summary.won ? `<div class="score-row"><span>โบนัสเวลาที่เหลือ (${timeLeft} วิ)</span><span>+${summary.timeBonus.toLocaleString()}</span></div>` : ''}
+                ${summary.won ? `<div class="score-row"><span>โบนัสสิทธิ์ที่เหลือ (${mistakesLeft} ครั้ง)</span><span>+${summary.lifeBonus.toLocaleString()}</span></div>` : ''}
+                ${summary.won && summary.unusedHelperBonus > 0 ? `<div class="score-row" style="color: #0891b2;"><span>โบนัสตัวช่วยไม่ได้ใช้ (${summary.unusedHelpersCount} อย่าง • ทวีคูณ)</span><span>+${summary.unusedHelperBonus.toLocaleString()}</span></div>` : ''}
+                <div class="score-row total"><span>คะแนนรวม</span><span>${summary.totalScore.toLocaleString()}</span></div>
+                <div class="score-row" style="color: #636e72; font-size: 0.82rem;"><span>สถิติสูงสุด (${DIFFICULTY_CONFIG[currentLevel].label})${holderText}</span><span>${summary.bestScore.toLocaleString()}</span></div>
+            `;
+        }
+
+        function renderLeaderboard(level) {
+            const listEl = document.getElementById('leaderboard-list');
+            const lvlNameEl = document.getElementById('lb-level-name');
+            if (lvlNameEl) lvlNameEl.textContent = DIFFICULTY_CONFIG[level].label;
+            const top5 = getLeaderboard(level);
+            if (top5.length === 0) {
+                listEl.innerHTML = `<li class="lb-item" style="justify-content:center; opacity:0.65;">ยังไม่มีสถิติในระดับนี้ ลองบันทึกเป็นคนแรก!</li>`;
+                return;
+            }
+            const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+            listEl.innerHTML = top5.map((item, i) => `
+                <li class="lb-item">
+                    <span><span class="lb-rank">${medals[i]}</span> ${escapeHtml(item.name)}${item.completed ? ' 🏁' : ''}</span>
+                    <span class="lb-score">${item.score.toLocaleString()}</span>
+                </li>
+            `).join('');
+        }
+
+        function showModal(title, message, summary) {
+            lastSummary = summary;
+            modalTitle.innerText = title;
+            modalMessage.innerText = message;
+            modalRecord.style.display = summary.isNewRecord ? 'inline-block' : 'none';
+
+            recordNameInput.value = localStorage.getItem('ghs_last_player_name') || getBestHolder(currentLevel) || '';
+            newRecordForm.style.display = 'flex';
+            recordSavedMsg.style.display = 'none';
+
+            renderModalScoreBox(summary);
+            renderLeaderboard(currentLevel);
+            modal.style.display = 'flex';
+        }
+
+        function handleSaveRecordName() {
+            if (!lastSummary) return;
+            const raw = recordNameInput.value.trim();
+            const playerName = raw || 'ผู้เล่นนิรนาม';
+            if (raw) localStorage.setItem('ghs_last_player_name', raw);
+
+            const list = getLeaderboard(currentLevel);
+            list.push({
+                name: playerName,
+                score: lastSummary.totalScore,
+                completed: Boolean(lastSummary.won),
+                date: new Date().toLocaleDateString('th-TH')
+            });
+            list.sort((a, b) => b.score - a.score);
+            const top5 = list.slice(0, 5);
+            localStorage.setItem(`ghs_matching_lb_${currentLevel}`, JSON.stringify(top5));
+
+            if (top5[0]) {
+                localStorage.setItem(`ghs_highscore_${currentLevel}`, String(top5[0].score));
+                localStorage.setItem(`ghs_highscore_name_${currentLevel}`, top5[0].name);
+                updateHomeBestScores();
+            }
+
+            newRecordForm.style.display = 'none';
+            recordSavedMsg.textContent = `✅ บันทึกคะแนนของ "${playerName}" ลงตาราง Top 5 แล้ว!`;
+            recordSavedMsg.style.display = 'block';
+            playSound('match', 2);
+            renderModalScoreBox(lastSummary);
+            renderLeaderboard(currentLevel);
+        }
+
+        diffButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                diffButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLevel = btn.dataset.level;
+                playSound('flip');
+                syncDefaultHelpersForLevel();
+                renderHomeHelperPanel();
+            });
+        });
+
+        homeHelperChips.forEach(chip => chip.addEventListener('click', () => toggleHelperSelection(chip.dataset.helper, chip)));
+        startBtn.addEventListener('click', attemptStartGame);
+        warningBackBtn.addEventListener('click', () => { playSound('flip'); helperWarningModal.style.display = 'none'; });
+        warningProceedBtn.addEventListener('click', () => { playSound('flip'); helperWarningModal.style.display = 'none'; startGame(); });
+        saveRecordNameBtn.addEventListener('click', handleSaveRecordName);
+        recordNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSaveRecordName(); });
+        skipBtn.addEventListener('click', () => { playSound('flip'); enterPlayPhase(); });
+        restartBtn.addEventListener('click', () => { playSound('flip'); startGame(true); });
+        replayInlineBtn.addEventListener('click', () => { playSound('flip'); startGame(true); });
+        homeBtn.addEventListener('click', () => { playSound('flip'); goHome(); });
+        modalReplayBtn.addEventListener('click', () => { playSound('flip'); startGame(true); });
+        modalHomeBtn.addEventListener('click', () => { playSound('flip'); goHome(); });
+        modalCloseBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+
+        applyTheme(localStorage.getItem('ghs_theme') || 'dark');
+        updateAudioButtonsUI();
+        syncDefaultHelpersForLevel();
+        updateHomeBestScores();
+        renderHomeHelperPanel();
+        showScreen('home');
+    </script>
+</body>
+</html>
