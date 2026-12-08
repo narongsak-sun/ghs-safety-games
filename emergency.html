@@ -186,6 +186,58 @@
         }
         .top5-trigger:hover { opacity: 0.8; }
 
+        /* รองรับการเลื่อนหน้าจอทั้งหน้าเลือกระดับและหน้าเล่นเกมบนมือถือหรือหน้าจอเตี้ย */
+        @media (max-width: 768px), (max-height: 700px) {
+            #home-screen.active,
+            #play-screen.active {
+                justify-content: flex-start;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 24px;
+            }
+            #home-screen .panel,
+            #play-screen .panel {
+                max-height: none;
+                overflow: visible;
+                flex-shrink: 0;
+                gap: 12px;
+                padding: 14px 12px;
+            }
+            #home-screen .subtitle {
+                margin-bottom: 4px;
+            }
+            #home-screen .diff-grid {
+                margin-bottom: 4px;
+            }
+            #home-screen .diff-btn {
+                padding: 12px 12px;
+            }
+            #home-screen .btn {
+                width: 100%;
+                max-width: 320px;
+                padding: 12px 24px;
+            }
+            #play-screen .hud {
+                position: sticky;
+                top: 0;
+                z-index: 20;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+            }
+            #play-screen .play-body {
+                flex: none;
+                justify-content: flex-start;
+            }
+            #play-screen .feedback-actions {
+                text-align: center;
+                margin-top: 12px;
+            }
+            #play-screen #next-btn {
+                width: 100%;
+                padding: 11px 18px;
+                font-size: 0.98rem;
+            }
+        }
+
         .btn {
             padding: clamp(9px, 1.6vh, 12px) clamp(20px, 3vw, 30px);
             font-size: clamp(0.9rem, 2vh, 1.08rem);
@@ -1085,6 +1137,7 @@
         const themeBtn = document.getElementById('theme-btn');
         const bgmBtn = document.getElementById('bgm-btn');
         const sfxBtn = document.getElementById('sfx-btn');
+        const playScreenEl = document.getElementById('play-screen');
         const loadingBox = document.getElementById('loading-box');
         const loadingBarFill = document.getElementById('loading-bar-fill');
         const loadingPctEl = document.getElementById('loading-pct');
@@ -1133,7 +1186,7 @@
         }
 
         bgm.addEventListener('ended', () => {
-            if (!isBgmMuted && document.getElementById('play-screen').classList.contains('active')) {
+            if (!isBgmMuted && playScreenEl.classList.contains('active')) {
                 playRandomBgm();
             }
         });
@@ -1151,7 +1204,7 @@
             updateAudioButtonsUI();
             if (isBgmMuted) {
                 bgm.pause();
-            } else if (document.getElementById('play-screen').classList.contains('active')) {
+            } else if (playScreenEl.classList.contains('active')) {
                 if (!bgm.getAttribute('src')) playRandomBgm();
                 else bgm.play().catch(() => {});
             }
@@ -1245,11 +1298,15 @@
         function showScreen(id) {
             clearAllTimers();
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
+            const activeEl = document.getElementById(id);
+            activeEl.classList.add('active');
+            activeEl.scrollTop = 0;
             if (id !== 'play-screen') {
                 bgm.pause();
             }
-            if (id === 'home-screen') updateBestScores();
+            if (id === 'home-screen') {
+                updateBestScores();
+            }
         }
 
         // ================= ระบบคะแนนและ Cloudflare D1 Leaderboard =================
@@ -1426,6 +1483,7 @@
 
         function loadScenario() {
             clearInterval(timerId);
+            playScreenEl.scrollTop = 0;
             updateHUD();
             const q = deck[idx];
             const cfg = LEVELS[currentLevel];
@@ -1485,7 +1543,6 @@
             const q = deck[idx];
             const cfg = LEVELS[currentLevel];
 
-            // ซ่อนแถบบาร์ถอยหลังเฉพาะในโหมดง่าย (Trainee) เมื่อตัวเลือกหล่นลงมาแล้ว
             timerBarWrap.style.display = cfg.hideTimer ? 'none' : 'block';
 
             choicesList.innerHTML = '';

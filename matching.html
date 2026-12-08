@@ -213,7 +213,7 @@
         }
 
         .difficulty-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        @media (max-width: 640px) { .difficulty-selector { grid-template-columns: 1fr; gap: 5px; } }
+        @media (max-width: 640px) { .difficulty-selector { grid-template-columns: 1fr; gap: 8px; } }
 
         .diff-btn {
             display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -300,6 +300,40 @@
             font-family: inherit; align-self: center; flex-shrink: 0;
         }
         .start-big-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15, 185, 177, 0.45); }
+
+        /* รองรับการเลื่อนหน้าจอเฉพาะหน้าเลือกระดับความยากบนมือถือหรือหน้าจอเตี้ย */
+        @media (max-width: 768px), (max-height: 700px) {
+            #home-screen.active {
+                justify-content: flex-start;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 16px;
+            }
+            #home-screen .home-card {
+                max-height: none;
+                overflow: visible;
+                flex-shrink: 0;
+                gap: 14px;
+                padding: 16px 14px;
+            }
+            #home-screen .home-mid {
+                flex: none;
+                justify-content: flex-start;
+                gap: 14px;
+            }
+            #home-screen .diff-btn {
+                padding: 10px 12px;
+            }
+            #home-screen .helper-desc-wrap {
+                max-height: none;
+                overflow-y: visible;
+            }
+            #home-screen .start-big-btn {
+                width: 100%;
+                max-width: 320px;
+                padding: 12px 24px;
+            }
+        }
 
         .play-header-title {
             display: flex; justify-content: center; align-items: center;
@@ -750,24 +784,24 @@
                     <div class="section-label" id="home-helper-header">
                         เลือกตัวช่วยก่อนเล่น (<span>1</span>/<span>1</span>):
                     </div>
-                    <div class="helper-rule-note">⏱️ กดใช้ตัวช่วยหักเวลาทันที 5 วิ (ยกเว้น หยุดเวลา) • จบเกมเหลือตัวช่วยรับโบนัสทวีคูณ (+100 / +400 / +900)</div>
+                    <div class="helper-rule-note">⏱️ สแกนการ์ด/แม่เหล็ก/เรดาร์ หักเวลา 5 วิ (หยุดเวลา/โล่/x2 ไม่หักเวลา) • จบเกมเหลือตัวช่วยรับโบนัส (+100 / +400 / +900)</div>
                     <div class="helper-list" id="home-helper-list">
-                        <button type="button" class="helper-chip selected" data-helper="peek" title="เปิดดูไพ่ที่เหลือทั้งหมด 3 วินาที (หยุดเวลาชั่วคราว • หัก 5 วิ)">
-                            <span>👁️</span><span>สแกน 3 วิ</span>
+                        <button type="button" class="helper-chip selected" data-helper="peek">
+                            <span>👁️</span><span>สแกนการ์ด</span>
                         </button>
-                        <button type="button" class="helper-chip" data-helper="magnet" title="จิ้มไพ่ 1 ใบ ดึงคู่มาจับทันที (เริ่ม 1 คู่ • ผิดติดกันเพิ่ม +1 สูงสุด 3 คู่ • หัก 5 วิ)">
+                        <button type="button" class="helper-chip" data-helper="magnet">
                             <span>🧲</span><span>แม่เหล็กจับคู่</span>
                         </button>
-                        <button type="button" class="helper-chip" data-helper="radar" title="แสดงกรอบสีจับคู่ให้ไพ่ที่เหลือสูงสุด 3 คู่ นาน 2 วินาที (หัก 5 วิ)">
+                        <button type="button" class="helper-chip" data-helper="radar">
                             <span>🎯</span><span>เรดาร์สี 2 วิ</span>
                         </button>
-                        <button type="button" class="helper-chip" data-helper="freeze" title="หยุดเวลาถอยหลังชั่วคราว 7 วินาที (ไม่หักเวลา)">
-                            <span>❄️</span><span>หยุดเวลา 7 วิ</span>
+                        <button type="button" class="helper-chip" data-helper="freeze">
+                            <span>❄️</span><span>หยุดเวลา 5 วิ</span>
                         </button>
-                        <button type="button" class="helper-chip" data-helper="shield" title="ป้องกันการเปิดผิด (เริ่ม 1 ครั้ง • ถูกติดกัน x2 ขึ้นไปอัปเกรดเป็น 2 ครั้ง • หัก 5 วิ)">
+                        <button type="button" class="helper-chip" data-helper="shield">
                             <span>🛡️</span><span>โล่กันพลาด</span>
                         </button>
-                        <button type="button" class="helper-chip" data-helper="double" title="คูณคะแนน 2 เท่า สำหรับการจับคู่ถูก 2 คู่ถัดไป (หัก 5 วิ)">
+                        <button type="button" class="helper-chip" data-helper="double">
                             <svg class="x2-icon-svg" viewBox="0 0 32 24" aria-hidden="true">
                                 <rect x="1" y="1" width="30" height="22" rx="6" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
                                 <text x="16" y="16.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="Segoe UI, sans-serif">x2</text>
@@ -918,14 +952,13 @@
         };
 
         const DIFFICULTY_CONFIG = {
-            easy:   { label: 'Basic',  badge: '🌱 Basic',  pairsCount: 6,  memoTimeBase: 10, playTimeBase: 30, maxMistakes: 3, penaltyMode: 'none',  penaltyBase: 0,  helperLimit: 1 },
-            medium: { label: 'Pro',    badge: '⚡ Pro',    pairsCount: 9,  memoTimeBase: 13, playTimeBase: 45, maxMistakes: 4, penaltyMode: 'fixed', penaltyBase: 50, helperLimit: 2 },
-            hard:   { label: 'Max',    badge: '🔥 Max',    pairsCount: 12, memoTimeBase: 16, playTimeBase: 60, maxMistakes: 5, penaltyMode: 'combo', penaltyBase: 50, helperLimit: 3 }
+            easy:   { label: 'Basic',  badge: '🌱 Basic',  pairsCount: 6,  memoTimeBase: 10, playTimeBase: 30, maxMistakes: 3, penaltyMode: 'none',  penaltyBase: 0,  helperLimit: 1, peekSec: 3, freezeSec: 5 },
+            medium: { label: 'Pro',    badge: '⚡ Pro',    pairsCount: 9,  memoTimeBase: 13, playTimeBase: 45, maxMistakes: 4, penaltyMode: 'fixed', penaltyBase: 50, helperLimit: 2, peekSec: 4, freezeSec: 7 },
+            hard:   { label: 'Max',    badge: '🔥 Max',    pairsCount: 12, memoTimeBase: 16, playTimeBase: 60, maxMistakes: 5, penaltyMode: 'combo', penaltyBase: 50, helperLimit: 3, peekSec: 5, freezeSec: 9 }
         };
 
         const UNUSED_HELPER_BONUS_BASE = 100; // ทวีคูณ: count^2 * 100 (1=100, 2=400, 3=900)
-        const HELPER_TIME_COST_SEC = 5;       // หักเวลา 5 วิ เมื่อใช้ตัวช่วย (ยกเว้น หยุดเวลา)
-        const FREEZE_DURATION_SEC = 7;
+        const HELPER_TIME_COST_SEC = 5;       // หักเวลา 5 วิ เมื่อใช้ตัวช่วยสายสแกน/จับคู่
         const RADAR_DURATION_MS = 2000;
 
         const X2_SVG = `
@@ -935,14 +968,18 @@
             </svg>
         `;
 
-        const HELPER_META = {
-            peek:   { iconHtml: '<span>👁️</span>', label: 'สแกน 3 วิ',     title: 'เปิดดูไพ่ที่เหลือทั้งหมด 3 วินาที (หยุดเวลาชั่วคราว • กดใช้หักเวลา 5 วิ)' },
-            magnet: { iconHtml: '<span>🧲</span>', label: 'แม่เหล็กจับคู่', title: 'จิ้มไพ่ 1 ใบ ดึงคู่มาจับทันที (เริ่ม 1 คู่ • ผิดติดกันเพิ่ม +1 สูงสุด 3 คู่ • นับคอมโบ • หักเวลา 5 วิ)' },
-            radar:  { iconHtml: '<span>🎯</span>', label: 'เรดาร์สี 2 วิ',  title: 'แสดงกรอบสีจับคู่ให้ไพ่ที่เหลือสูงสุด 3 คู่ นาน 2 วินาที (กดใช้หักเวลา 5 วิ)' },
-            freeze: { iconHtml: '<span>❄️</span>', label: 'หยุดเวลา 7 วิ', title: 'หยุดเวลาถอยหลังชั่วคราว 7 วินาที (ไม่หักเวลา)' },
-            shield: { iconHtml: '<span>🛡️</span>', label: 'โล่กันพลาด',    title: 'กันเปิดผิด ไม่เสียสิทธิ์/คะแนน/คอมโบ (เริ่ม 1 ครั้ง • ถูกติดกัน x2+ อัปเกรดเป็น 2 ครั้ง • หักเวลา 5 วิ)' },
-            double: { iconHtml: X2_SVG,            label: 'คะแนน x2',      title: 'คูณคะแนน 2 เท่า สำหรับการจับคู่ถูก 2 คู่ถัดไป (กดใช้หักเวลา 5 วิ)' }
-        };
+        function getHelperMeta(id, level = currentLevel) {
+            const cfg = DIFFICULTY_CONFIG[level];
+            const map = {
+                peek:   { iconHtml: '<span>👁️</span>', label: 'สแกนการ์ด',               title: `เปิดดูไพ่ที่เหลือทั้งหมด ${cfg.peekSec} วินาที (หยุดเวลาชั่วคราว • กดใช้หักเวลา 5 วิ)` },
+                magnet: { iconHtml: '<span>🧲</span>', label: 'แม่เหล็กจับคู่',           title: 'จิ้มไพ่ 1 ใบ ดึงคู่มาจับทันที (เริ่ม 1 คู่ • ผิดติดกันเพิ่ม +1 สูงสุด 3 คู่ • นับคอมโบ • หักเวลา 5 วิ)' },
+                radar:  { iconHtml: '<span>🎯</span>', label: 'เรดาร์สี 2 วิ',            title: 'แสดงกรอบสีจับคู่ให้ไพ่ที่เหลือสูงสุด 3 คู่ นาน 2 วินาที (กดใช้หักเวลา 5 วิ)' },
+                freeze: { iconHtml: '<span>❄️</span>', label: `หยุดเวลา ${cfg.freezeSec} วิ`, title: `หยุดเวลาถอยหลังชั่วคราว ${cfg.freezeSec} วินาที (ไม่หักเวลา)` },
+                shield: { iconHtml: '<span>🛡️</span>', label: 'โล่กันพลาด',              title: 'กันเปิดผิด ไม่เสียสิทธิ์/คะแนน/คอมโบ (เริ่ม 1 ครั้ง • ถูกติดกัน x2+ อัปเกรดเป็น 2 ครั้ง • ไม่หักเวลา)' },
+                double: { iconHtml: X2_SVG,            label: 'คะแนน x2',                title: 'คูณคะแนน 2 เท่า สำหรับการจับคู่ถูก 2 คู่ถัดไป (ไม่หักเวลา)' }
+            };
+            return map[id];
+        }
 
         const ALL_HELPERS = ['peek', 'magnet', 'radar', 'freeze', 'shield', 'double'];
 
@@ -1296,7 +1333,7 @@
                 return;
             }
             const rows = selectedHelpers.map(id => {
-                const meta = HELPER_META[id];
+                const meta = getHelperMeta(id, currentLevel);
                 return `
                     <tr>
                         <td><span class="helper-desc-name">${meta.iconHtml}<span>${meta.label}</span></span></td>
@@ -1321,7 +1358,13 @@
         function renderHomeHelperPanel() {
             const limit = DIFFICULTY_CONFIG[currentLevel].helperLimit;
             homeHelperHeader.innerHTML = `เลือกตัวช่วยก่อนเล่น (<span>${selectedHelpers.length}</span>/<span>${limit}</span>):`;
-            homeHelperChips.forEach(chip => chip.classList.toggle('selected', selectedHelpers.includes(chip.dataset.helper)));
+            homeHelperChips.forEach(chip => {
+                const id = chip.dataset.helper;
+                const meta = getHelperMeta(id, currentLevel);
+                chip.title = meta.title;
+                chip.innerHTML = `${meta.iconHtml}<span>${meta.label}</span>`;
+                chip.classList.toggle('selected', selectedHelpers.includes(id));
+            });
             renderHomeHelperDescTable();
         }
 
@@ -1355,7 +1398,7 @@
             }
 
             selectedHelpers.forEach(id => {
-                const meta = HELPER_META[id];
+                const meta = getHelperMeta(id, currentLevel);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'helper-chip icon-only';
@@ -1406,7 +1449,10 @@
         function showScreen(screenName) {
             homeScreen.classList.toggle('active', screenName === 'home');
             playScreen.classList.toggle('active', screenName === 'play');
-            if (screenName === 'home') bgm.pause();
+            if (screenName === 'home') {
+                bgm.pause();
+                homeScreen.scrollTop = 0;
+            }
         }
 
         function updateScoreUI() {
@@ -1651,6 +1697,7 @@
             if (gamePhase !== 'play' || usedHelpers.has(helperId) || isPeeking) return;
 
             if (helperId === 'peek') {
+                const peekMs = DIFFICULTY_CONFIG[currentLevel].peekSec * 1000;
                 usedHelpers.add('peek');
                 if (applyHelperTimeCost()) return;
                 isPeeking = true;
@@ -1666,7 +1713,7 @@
                     isPeeking = false;
                     isLocked = wasLocked;
                     renderPlayHelperPanel();
-                }, 3000);
+                }, peekMs);
             } else if (helperId === 'magnet') {
                 if (isLocked) return;
                 const charges = getMagnetReadyCharges();
@@ -1710,7 +1757,7 @@
             } else if (helperId === 'freeze') {
                 usedHelpers.add('freeze');
                 isFrozen = true;
-                let freezeLeft = FREEZE_DURATION_SEC;
+                let freezeLeft = DIFFICULTY_CONFIG[currentLevel].freezeSec;
                 playSound('match', 2);
                 phaseText.textContent = "❄️";
                 updateTimeBar(timeLeft, playTimeBase, false);
@@ -1736,14 +1783,12 @@
             } else if (helperId === 'shield') {
                 const charges = getShieldReadyCharges();
                 usedHelpers.add('shield');
-                if (applyHelperTimeCost()) return;
                 shieldCharges = charges;
                 playSound('match', 2);
                 showFloatingScore(scoreDisplay, `🛡️ โล่พร้อม (${charges} ครั้ง)!`, true);
                 renderPlayHelperPanel();
             } else if (helperId === 'double') {
                 usedHelpers.add('double');
-                if (applyHelperTimeCost()) return;
                 doubleScoreCharges = 2;
                 playSound('match', 3);
                 showFloatingScore(scoreDisplay, 'x2 คะแนน (2 คู่)!', true);
