@@ -1,6 +1,17 @@
-// ดึงคะแนน Top 5: GET /api/scores?game=quiz&level=easy
+// ดึงคะแนน:
+// - ดึงทั้งหมดสำหรับ Excel: GET /api/scores?all=1
+// - ดึง Top 5 สำหรับหน้าเกม: GET /api/scores?game=quiz&level=easy
 export async function onRequestGet(context) {
     const url = new URL(context.request.url);
+
+    // โหมดดึงข้อมูลทั้งหมดสำหรับ Power Query / Excel
+    if (url.searchParams.get("all") === "1") {
+        const { results } = await context.env.DB.prepare(
+            "SELECT id, game, level, name, score, completed, created_at FROM scores ORDER BY game ASC, level ASC, score DESC, id ASC"
+        ).all();
+        return Response.json(results);
+    }
+
     const game = url.searchParams.get("game");
     const level = url.searchParams.get("level");
 
