@@ -767,13 +767,13 @@
                         </button>
                         <button type="button" class="diff-btn" data-level="medium">
                             <span class="diff-name">⚡ Pro</span>
-                            <span class="diff-meta">18 ใบ • จำ 13 วิ • เล่น 45 วิ<br>พลาดได้ 4 • ผิด -50 • ตัวช่วย 2</span>
+                            <span class="diff-meta">18 ใบ • จำ 15 วิ • เล่น 45 วิ<br>พลาดได้ 4 • ผิด -50 • ตัวช่วย 2</span>
                             <span class="diff-best-pill">🏆 สูงสุด: <span id="best-medium">0</span></span>
                             <span class="diff-best-holder top5-trigger" id="holder-medium" onclick="openTop5Modal(event, 'medium', 'Pro')" title="คลิกเพื่อดู Top 5"></span>
                         </button>
                         <button type="button" class="diff-btn" data-level="hard">
                             <span class="diff-name">🔥 Max</span>
-                            <span class="diff-meta">24 ใบ • จำ 16 วิ • เล่น 60 วิ<br>พลาดได้ 5 • ผิดหักสะสม • ตัวช่วย 3</span>
+                            <span class="diff-meta">24 ใบ • จำ 20 วิ • เล่น 60 วิ<br>พลาดได้ 5 • ผิดหักสะสม • ตัวช่วย 3</span>
                             <span class="diff-best-pill">🏆 สูงสุด: <span id="best-hard">0</span></span>
                             <span class="diff-best-holder top5-trigger" id="holder-hard" onclick="openTop5Modal(event, 'hard', 'Max')" title="คลิกเพื่อดู Top 5"></span>
                         </button>
@@ -953,8 +953,8 @@
 
         const DIFFICULTY_CONFIG = {
             easy:   { label: 'Basic',  badge: '🌱 Basic',  pairsCount: 6,  memoTimeBase: 10, playTimeBase: 30, maxMistakes: 3, penaltyMode: 'none',  penaltyBase: 0,  helperLimit: 1, peekSec: 3, freezeSec: 5 },
-            medium: { label: 'Pro',    badge: '⚡ Pro',    pairsCount: 9,  memoTimeBase: 13, playTimeBase: 45, maxMistakes: 4, penaltyMode: 'fixed', penaltyBase: 50, helperLimit: 2, peekSec: 4, freezeSec: 7 },
-            hard:   { label: 'Max',    badge: '🔥 Max',    pairsCount: 12, memoTimeBase: 16, playTimeBase: 60, maxMistakes: 5, penaltyMode: 'combo', penaltyBase: 50, helperLimit: 3, peekSec: 5, freezeSec: 9 }
+            medium: { label: 'Pro',    badge: '⚡ Pro',    pairsCount: 9,  memoTimeBase: 15, playTimeBase: 45, maxMistakes: 4, penaltyMode: 'fixed', penaltyBase: 50, helperLimit: 2, peekSec: 4, freezeSec: 7 },
+            hard:   { label: 'Max',    badge: '🔥 Max',    pairsCount: 12, memoTimeBase: 20, playTimeBase: 60, maxMistakes: 5, penaltyMode: 'combo', penaltyBase: 50, helperLimit: 3, peekSec: 5, freezeSec: 9 }
         };
 
         const UNUSED_HELPER_BONUS_BASE = 100; // ทวีคูณ: count^2 * 100 (1=100, 2=400, 3=900)
